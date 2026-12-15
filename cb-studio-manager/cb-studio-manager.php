@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.0.10
+ * Version: 1.0.11
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.0.10');
+define('CBSM_VERSION','1.0.11');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -27,10 +27,30 @@ add_action('wp_enqueue_scripts',function(){
  wp_add_inline_style('cbsm-front',cbsm_css_vars($s));
  if(!is_front_page()&&!is_home()) return;
  wp_enqueue_script('cbsm-front',plugins_url('assets/front.js',__FILE__),[],CBSM_VERSION,true);
- $projects=cbsm_projects();
+ $projects=cbsm_home_projects();
  $preview=isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview');
  $config=['settings'=>$s,'projects'=>$projects,'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
  unset($config['settings']['github_repo']);
  wp_add_inline_script('cbsm-front','window.CBSM_CONFIG='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 });
 add_action('template_redirect',function(){if(isset($_GET['cbsm_preview'])&&current_user_can('manage_options'))nocache_headers();});
+
+/* Start the first project directly from server-rendered markup, before slider JS. */
+function cbsm_home_projects(){static $projects=null;if($projects===null)$projects=cbsm_projects();return $projects;}
+add_filter('wp_resource_hints',function($urls,$relation){
+ if($relation!=='preconnect'||!cbsm_enabled()||(!is_front_page()&&!is_home()))return $urls;
+ $p=cbsm_home_projects();if(!$p)return $urls;
+ $u=wp_parse_url($p[0]['video']);if(!empty($u['host'])&&!empty($u['scheme']))$urls[]=$u['scheme'].'://'.$u['host'].(isset($u['port'])?':'.$u['port']:'');
+ return $urls;
+},10,2);
+add_filter('render_block_core/video',function($html,$block){
+ if(!cbsm_enabled()||(!is_front_page()&&!is_home())||!preg_match('/(?:^|\\s)cb-video(?:\\s|$)/',$block['attrs']['className']??''))return $html;
+ $p=cbsm_home_projects();if(!$p)return $html;
+ $tag=new WP_HTML_Tag_Processor($html);if(!$tag->next_tag('VIDEO'))return $html;
+ $tag->set_attribute('src',$p[0]['video']);
+ foreach(['autoplay','muted','loop','playsinline'] as $attr)$tag->set_attribute($attr,true);
+ $tag->set_attribute('preload','auto');
+ $tag->remove_attribute('data-wp-init');$tag->remove_attribute('data-wp-interactive');
+ if($p[0]['poster'])$tag->set_attribute('poster',$p[0]['poster']);
+ return $tag->get_updated_html();
+},10,2);
