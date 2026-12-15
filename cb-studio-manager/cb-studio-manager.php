@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.1.0');
+define('CBSM_VERSION','1.2.0');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -26,6 +26,12 @@ add_action('wp_enqueue_scripts',function(){
  $s=cbsm_get();
  wp_enqueue_style('cbsm-front',plugins_url('assets/front.css',__FILE__),[],CBSM_VERSION);
  wp_add_inline_style('cbsm-front',cbsm_css_vars($s));
+ if(is_singular('cb_project')){
+  wp_enqueue_style('cbsm-work',plugins_url('assets/work.css',__FILE__),['cbsm-front'],CBSM_VERSION);
+  wp_enqueue_script('cbsm-work',plugins_url('assets/work.js',__FILE__),[],CBSM_VERSION,true);
+  if(isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview'))wp_add_inline_script('cbsm-work','window.CBSM_WORK_PREVIEW=true;','before');
+  return;
+ }
  if(!is_front_page()&&!is_home()) return;
  wp_enqueue_script('cbsm-front',plugins_url('assets/front.js',__FILE__),[],CBSM_VERSION,true);
  $projects=cbsm_home_projects();
@@ -62,4 +68,16 @@ function cbsm_menu_projects(){
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>'publish','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
  $out=[];foreach($posts as $p){$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
  usort($out,function($a,$b){return ($a['order']<=>$b['order'])?:($a['id']<=>$b['id']);});return $out;
+}
+
+/* The shared project template is scoped to the portfolio post type. */
+add_filter('template_include',function($template){
+ if(cbsm_enabled()&&is_singular('cb_project')&&!is_feed()&&!is_embed())return __DIR__.'/templates/single-project.php';
+ return $template;
+},99);
+function cbsm_work_vars($s){
+ $units=['hero'=>'vh','hero_mobile'=>'vh','radius'=>'px','width'=>'px','gutter'=>'%','gutter_mobile'=>'%','pad'=>'px','pad_mobile'=>'px','title'=>'px','body'=>'px','body_mobile'=>'px','gap'=>'px','gap_mobile'=>'px','card'=>'%','card_mobile'=>'%','card_radius'=>'px'];
+ $css='';foreach($units as $k=>$unit)$css.='--work-'.str_replace('_','-',$k).':'.(float)$s['work_'.$k].$unit.';';
+ $css.='--work-bg:'.(sanitize_hex_color($s['work_bg'])?:'#fff').';--work-text:'.(sanitize_hex_color($s['work_text'])?:'#111').';--work-dim:'.max(0,min(1,(float)$s['work_dim']/100)).';';
+ return $css;
 }
