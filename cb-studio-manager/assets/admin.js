@@ -1,1 +1,22 @@
 (()=>{'use strict';const form=document.querySelector('#cbsm-form');if(!form)return;const fields=[...form.querySelectorAll('[data-setting]')],frame=document.querySelector('#cbsm-preview'),status=document.querySelector('#cbsm-status');function data(){return Object.fromEntries(fields.map(e=>[e.dataset.setting,e.type==='checkbox'?Number(e.checked):e.type==='range'?Number(e.value):e.value]));}function send(){if(!frame)return;try{frame.contentWindow.postMessage({type:'cbsm-preview',settings:data()},new URL(frame.src).origin);}catch{}}function tab(id){form.querySelectorAll('[data-tab]').forEach(e=>{e.classList.toggle('active',e.dataset.tab===id);e.setAttribute('aria-pressed',String(e.dataset.tab===id));});form.querySelectorAll('[data-panel]').forEach(e=>e.hidden=e.dataset.panel!==id);}form.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',()=>tab(e.dataset.tab)));tab('general');function outputs(){fields.forEach(e=>{if(e.type==='range'&&e.nextElementSibling)e.nextElementSibling.textContent=e.value;});}let timer;form.addEventListener('input',()=>{outputs();clearTimeout(timer);timer=setTimeout(send,40);status.textContent='Modifiche non salvate';});window.addEventListener('message',e=>{if(frame&&e.source===frame.contentWindow&&e.origin===new URL(frame.src).origin&&e.data?.type==='cbsm-ready')send();});if(frame)frame.addEventListener('load',send);function device(k){if(frame)frame.style.width=k==='mobile'?'390px':k==='tablet'?'768px':'100%';form.querySelectorAll('[data-device]').forEach(e=>e.classList.toggle('active',e.dataset.device===k));}form.querySelectorAll('[data-device]').forEach(e=>e.addEventListener('click',()=>device(e.dataset.device)));device('desktop');function load(obj){fields.forEach(e=>{const k=e.dataset.setting;if(k==='enabled'||k==='github_repo'||!Object.hasOwn(obj,k))return;if(e.type==='checkbox')e.checked=obj[k]===true||obj[k]===1||obj[k]==='1';else if(typeof obj[k]==='string'||typeof obj[k]==='number')e.value=obj[k];});outputs();send();status.textContent='Impostazioni caricate. Salva per applicarle.';}document.querySelector('#cbsm-reset').addEventListener('click',()=>{if(confirm('Ripristinare i controlli visivi ai valori iniziali? La modifica non sarà salvata automaticamente.'))load(CBSM_ADMIN.defaults);});document.querySelector('#cbsm-export').addEventListener('click',()=>{const v=data();delete v.enabled;delete v.github_repo;const url=URL.createObjectURL(new Blob([JSON.stringify(v,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='cb-studio-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});document.querySelector('#cbsm-import').addEventListener('change',async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>100000)throw Error('File troppo grande');const obj=JSON.parse(await f.text());if(!obj||Array.isArray(obj)||typeof obj!=='object')throw Error('Formato non valido');load(obj);}catch(err){status.textContent='Importazione non riuscita: '+err.message;}e.target.value='';});})();
+
+(()=>{'use strict';
+const button=document.getElementById('cbsm-update-now'), status=document.getElementById('cbsm-update-status'), fallback=document.getElementById('cbsm-update-fallback'), form=document.getElementById('cbsm-form');
+let dirty=false;
+if(form)form.addEventListener('input',()=>{dirty=true;});
+const checkForm=status?.closest('form');
+if(checkForm)checkForm.addEventListener('submit',e=>{if(dirty&&!confirm('Le modifiche non salvate andranno perse. Continuare?'))e.preventDefault();});
+if(!button)return;
+button.addEventListener('click',async()=>{
+ if(!confirm(dirty?'Le modifiche non salvate andranno perse. Installare l’aggiornamento?':'Installare l’aggiornamento di CB Studio Manager?'))return;
+ button.disabled=true;status.textContent=' Installazione in corso…';fallback.hidden=true;
+ try{
+  const body=new URLSearchParams({action:'update-plugin',_ajax_nonce:button.dataset.nonce,plugin:button.dataset.plugin,slug:'cb-studio-manager'});
+  const response=await fetch(window.ajaxurl,{method:'POST',credentials:'same-origin',body});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.data?.errorMessage||'Aggiornamento non riuscito.');
+  status.textContent=' Aggiornamento installato. Ricaricamento…';
+  window.location.reload();
+ }catch(error){status.textContent=' '+error.message;fallback.hidden=false;button.disabled=false;}
+});
+})();
