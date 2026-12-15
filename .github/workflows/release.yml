@@ -1,29 +1,37 @@
 name: Release WordPress plugin
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths: ['cb-studio-manager/**']
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: plugin-release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Validate and package
-        env:
-          TAG: ${{ github.ref_name }}
+        id: package
         run: |
           set -eu
-          version="${TAG#v}"
-          grep -F "Version: $version" cb-studio-manager/cb-studio-manager.php
+          version=$(sed -n 's/^ \* Version: //p' cb-studio-manager/cb-studio-manager.php)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -F "define('CBSM_VERSION','$version')" cb-studio-manager/cb-studio-manager.php
           find cb-studio-manager -name '*.php' -print0 | xargs -0 -n1 php -l
           find cb-studio-manager -name '*.js' -print0 | xargs -0 -n1 node --check
           zip -r cb-studio-manager.zip cb-studio-manager -x '*/.DS_Store'
-      - name: Publish release
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Publish new version
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ steps.package.outputs.tag }}
         run: |
-          gh release create "$TAG" cb-studio-manager.zip --verify-tag --title "$TAG" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Version already published; bump plugin version for changes."
+          else
+            gh release create "$TAG" cb-studio-manager.zip --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi
