@@ -43,16 +43,27 @@ add_action('admin_post_cbsm_check_updates',function(){
  if($repo)delete_site_transient('cbsm_release_'.md5($repo));
  delete_site_transient('update_plugins');
  wp_update_plugins();
- wp_safe_redirect(admin_url('update-core.php'));
+ wp_safe_redirect(add_query_arg('cbsm_checked','1',admin_url('admin.php?page=cb-studio-manager')));
  exit;
 });
 function cbsm_admin(){if(!current_user_can('manage_options'))return;$s=cbsm_get();$preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],home_url('/'));?>
 <div class="wrap cbsm-admin"><div class="cbsm-head"><div><span class="cbsm-eyebrow">CHRISTIAN BARTOLONE / PORTFOLIO</span><h1>CB Studio Manager <small><?php echo esc_html(CBSM_VERSION); ?></small></h1><p>Il controllo del tuo sito, senza modificare il codice.</p></div><span class="cbsm-badge <?php echo $s['enabled']?'on':'';?>"><?php echo $s['enabled']?'Motore attivo':'Modalità sicura';?></span></div>
-<?php if(current_user_can('update_plugins')):?>
+<?php if(current_user_can('update_plugins')):
+$updates=get_site_transient('update_plugins');
+$available=$updates->response[plugin_basename(CBSM_FILE)]??null;
+$has_update=is_object($available)&&!empty($available->new_version)&&version_compare($available->new_version,CBSM_VERSION,'>');
+?>
 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:12px 0;">
 <input type="hidden" name="action" value="cbsm_check_updates">
 <?php wp_nonce_field('cbsm_check_updates'); ?>
 <button type="submit" class="button button-secondary">Svuota cache e cerca aggiornamenti</button>
+<?php if($has_update):?>
+<button type="button" class="button button-primary" id="cbsm-update-now" data-nonce="<?php echo esc_attr(wp_create_nonce('updates'));?>" data-plugin="<?php echo esc_attr(plugin_basename(CBSM_FILE));?>">Aggiorna alla <?php echo esc_html($available->new_version);?></button>
+<?php elseif(isset($_GET['cbsm_checked'])):?>
+<span> Nessun aggiornamento disponibile.</span>
+<?php endif;?>
+<span id="cbsm-update-status" role="status" aria-live="polite"></span>
+<a id="cbsm-update-fallback" href="<?php echo esc_url(admin_url('plugins.php'));?>" hidden>Apri aggiornamenti WordPress</a>
 </form>
 <?php endif; ?>
 <?php settings_errors(); ?>
