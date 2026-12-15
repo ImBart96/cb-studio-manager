@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.0.11
+ * Version: 1.0.12
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.0.11');
+define('CBSM_VERSION','1.0.12');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -47,8 +47,9 @@ add_filter('render_block_core/video',function($html,$block){
  if(!cbsm_enabled()||(!is_front_page()&&!is_home())||!preg_match('/(?:^|\\s)cb-video(?:\\s|$)/',$block['attrs']['className']??''))return $html;
  $p=cbsm_home_projects();if(!$p)return $html;
  $tag=new WP_HTML_Tag_Processor($html);if(!$tag->next_tag('VIDEO'))return $html;
- $tag->set_attribute('src',$p[0]['video']);
- foreach(['autoplay','muted','loop','playsinline'] as $attr)$tag->set_attribute($attr,true);
+ $src=wp_is_mobile()&&!empty($p[0]['mobile_video'])?$p[0]['mobile_video']:$p[0]['video'];
+ $tag->set_attribute('src',$src);
+ foreach(['autoplay','muted','loop','playsinline','webkit-playsinline'] as $attr)$tag->set_attribute($attr,true);
  $tag->set_attribute('preload','auto');
  $tag->remove_attribute('data-wp-init');$tag->remove_attribute('data-wp-interactive');
  if($p[0]['poster'])$tag->set_attribute('poster',$p[0]['poster']);
