@@ -21,7 +21,40 @@ function cbsm_schema(){return [
  'cursor_enabled'=>['Cursore personalizzato','checkbox',1], 'cursor_size'=>['Diametro (px)','range',10,3,40,1], 'cursor_color'=>['Colore cursore','color','#ffffff'], 'cursor_label'=>['Etichetta','text','VIEW WORK'], 'cursor_label_size'=>['Dimensione etichetta (px)','range',12,8,24,1], 'cursor_smooth'=>['Velocità inseguimento etichetta (%)','range',8,2,100,1], 'cursor_x'=>['Distanza orizzontale (px)','range',20,0,80,1], 'cursor_y'=>['Distanza verticale (px)','range',18,0,80,1],
  ]],
  'menu'=>['Navigazione',[
- 'menu_enabled'=>['Menu personalizzato','checkbox',1], 'menu_label'=>['Testo pulsante','text','MENU'], 'close_label'=>['Testo chiusura','text','CLOSE'], 'menu_bg'=>['Sfondo pannello','color','#e8e8e8'], 'menu_text'=>['Testo pannello','color','#171717'], 'menu_width'=>['Larghezza desktop (px)','range',428,260,650,1], 'menu_radius'=>['Raggio pannello (px)','range',7,0,40,1], 'menu_ms'=>['Durata animazione (ms)','range',350,0,1000,10], 'menu_dim'=>['Oscuramento sfondo (%)','range',25,0,80,1], 'instagram'=>['URL Instagram','url',''], 'linkedin'=>['URL LinkedIn','url',''], 'youtube'=>['URL YouTube','url',''],
+ 'menu_enabled'=>['Menu personalizzato','checkbox',1], 'menu_label'=>['Testo pulsante','text','MENU'], 'close_label'=>['Testo chiusura','text','CLOSE'], 'menu_bg'=>['Sfondo pannello','color','#e8e8e8'], 'menu_text'=>['Testo pannello','color','#171717'], 'menu_width'=>['Larghezza desktop (px)','range',428,260,650,1], 'menu_radius'=>['Raggio pannello (px)','range',7,0,40,1], 'menu_ms'=>['Durata animazione (ms)','range',350,0,1000,10], 'menu_dim'=>['Oscuramento sfondo (%)','range',25,0,80,1], 'menu_pages_size'=>['Pages: dimensione testo desktop (px)','range',18,12,32,1],
+ 'menu_pages_size_mobile'=>['Pages: dimensione testo smartphone (px)','range',18,12,32,1],
+ 'menu_pages_line'=>['Pages: altezza riga desktop (px)','range',22,14,48,1],
+ 'menu_pages_line_mobile'=>['Pages: altezza riga smartphone (px)','range',24,14,48,1],
+ 'menu_projects_size'=>['Projects: dimensione testo desktop (px)','range',14,10,28,1],
+ 'menu_projects_size_mobile'=>['Projects: dimensione testo smartphone (px)','range',14,10,28,1],
+ 'menu_projects_line'=>['Projects: altezza riga desktop (px)','range',19,12,44,1],
+ 'menu_projects_line_mobile'=>['Projects: altezza riga smartphone (px)','range',24,12,44,1],
+ 'menu_socials_size'=>['Socials: dimensione testo desktop (px)','range',11,10,24,1],
+ 'menu_socials_size_mobile'=>['Socials: dimensione testo smartphone (px)','range',11,10,24,1],
+ 'menu_socials_line'=>['Socials: altezza riga desktop (px)','range',16,12,40,1],
+ 'menu_socials_line_mobile'=>['Socials: altezza riga smartphone (px)','range',24,12,40,1],
+ 'menu_heading_size'=>['Intestazioni: dimensione testo desktop (px)','range',12,10,24,1],
+ 'menu_heading_size_mobile'=>['Intestazioni: dimensione testo smartphone (px)','range',12,10,24,1],
+ 'menu_heading_line'=>['Intestazioni: altezza riga desktop (px)','range',16,12,36,1],
+ 'menu_heading_line_mobile'=>['Intestazioni: altezza riga smartphone (px)','range',16,12,36,1],
+ 'menu_heading_pad'=>['Distanza intestazione dalla linea desktop (px)','range',8,0,30,1],
+ 'menu_heading_pad_mobile'=>['Distanza intestazione dalla linea smartphone (px)','range',8,0,30,1],
+ 'menu_heading_gap'=>['Distanza linea dalle voci desktop (px)','range',8,0,30,1],
+ 'menu_heading_gap_mobile'=>['Distanza linea dalle voci smartphone (px)','range',8,0,30,1],
+ 'menu_column_gap'=>['Distanza colonne / sezioni desktop (px)','range',20,0,60,1],
+ 'menu_column_gap_mobile'=>['Distanza colonne / sezioni smartphone (px)','range',20,0,60,1],
+ 'menu_social_gap'=>['Distanza Projects e Socials desktop (px)','range',20,0,60,1],
+ 'menu_social_gap_mobile'=>['Distanza Projects e Socials smartphone (px)','range',20,0,60,1],
+ 'menu_pad_top'=>['Margine interno superiore desktop (px)','range',34,32,80,1],
+ 'menu_pad_top_mobile'=>['Margine interno superiore smartphone (px)','range',34,32,80,1],
+ 'menu_pad_x'=>['Margine interno laterale desktop (px)','range',20,8,50,1],
+ 'menu_pad_x_mobile'=>['Margine interno laterale smartphone (px)','range',20,8,50,1],
+ 'menu_pad_bottom'=>['Margine interno inferiore desktop (px)','range',20,0,60,1],
+ 'menu_pad_bottom_mobile'=>['Margine interno inferiore smartphone (px)','range',20,0,60,1],
+ 'menu_reveal_ms'=>['Durata comparsa voci (ms)','range',400,0,1200,1],
+ 'menu_reveal_start'=>['Ritardo iniziale (ms)','range',80,0,500,1],
+ 'menu_reveal_step'=>['Ritardo tra voci (ms)','range',40,0,200,1],
+ 'instagram'=>['URL Instagram','url',''], 'linkedin'=>['URL LinkedIn','url',''], 'youtube'=>['URL YouTube','url',''],
  ]],
  'updates'=>['Aggiornamenti',[
  'github_repo'=>['Repository GitHub pubblico (proprietario/repository)','repo',''],
@@ -32,7 +65,7 @@ function cbsm_get(){return array_replace(cbsm_defaults(),(array)get_option('cbsm
 function cbsm_clean($input){$out=cbsm_defaults();if(!is_array($input))return $out;foreach(cbsm_schema() as $section)foreach($section[1] as $k=>$f){if(!array_key_exists($k,$input)||!is_scalar($input[$k]))continue;$v=$input[$k];switch($f[1]){case 'checkbox':$out[$k]=empty($v)?0:1;break;case 'range':$out[$k]=is_numeric($v)?max($f[3],min($f[4],(float)$v)):$f[2];break;case 'color':$out[$k]=sanitize_hex_color($v)?:$f[2];break;case 'url':$out[$k]=esc_url_raw($v,['http','https']);break;case 'repo':$out[$k]=preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~',(string)$v)?(string)$v:'';break;default:$out[$k]=sanitize_text_field($v);}}
  // Fonts are used inside a CSS string, not arbitrary CSS.
  $out['font']=preg_replace('/[^\p{L}\p{N} _-]/u','',$out['font'])?:'Space Grotesk';return $out;}
-function cbsm_css_vars($s){$v=['font'=>'"'.$s['font'].'",sans-serif','white'=>$s['white'],'black'=>$s['black'],'button-bg'=>$s['button_bg'],'menu-accent'=>$s['accent'],'menu-bg'=>$s['menu_bg'],'menu-text'=>$s['menu_text'],'cursor-color'=>$s['cursor_color'],'grain-opacity'=>$s['grain_enabled']?$s['grain_opacity']/100:0,'grain-contrast'=>$s['grain_contrast'],'menu-dim'=>$s['menu_dim']/100,'menu-ms'=>$s['menu_ms'].'ms','title-right'=>$s['title_right'].'%'];foreach(['margin_desktop','margin_mobile','button_radius','logo_width','logo_top','contact_top','contact_width','contact_mobile_width','logo_top_mobile','contact_top_mobile','title_size','title_mobile','year_size','year_mobile','footer_bottom','footer_mobile_bottom','footer_size','grain_size','cursor_size','cursor_label_size','menu_width','menu_radius'] as $k)$v[str_replace('_','-',$k)]=$s[$k].'px';$css=':root{';foreach($v as $k=>$val)$css.='--cb-'.$k.':'.$val.';';return $css.'}';}
+function cbsm_css_vars($s){$v=['font'=>'"'.$s['font'].'",sans-serif','white'=>$s['white'],'black'=>$s['black'],'button-bg'=>$s['button_bg'],'menu-accent'=>$s['accent'],'menu-bg'=>$s['menu_bg'],'menu-text'=>$s['menu_text'],'cursor-color'=>$s['cursor_color'],'grain-opacity'=>$s['grain_enabled']?$s['grain_opacity']/100:0,'grain-contrast'=>$s['grain_contrast'],'menu-dim'=>$s['menu_dim']/100,'menu-ms'=>$s['menu_ms'].'ms','title-right'=>$s['title_right'].'%'];foreach(['margin_desktop','margin_mobile','button_radius','logo_width','logo_top','contact_top','contact_width','contact_mobile_width','logo_top_mobile','contact_top_mobile','title_size','title_mobile','year_size','year_mobile','footer_bottom','footer_mobile_bottom','footer_size','grain_size','cursor_size','cursor_label_size','menu_width','menu_radius','menu_pages_size','menu_pages_size_mobile','menu_pages_line','menu_pages_line_mobile','menu_projects_size','menu_projects_size_mobile','menu_projects_line','menu_projects_line_mobile','menu_socials_size','menu_socials_size_mobile','menu_socials_line','menu_socials_line_mobile','menu_heading_size','menu_heading_size_mobile','menu_heading_line','menu_heading_line_mobile','menu_heading_pad','menu_heading_pad_mobile','menu_heading_gap','menu_heading_gap_mobile','menu_column_gap','menu_column_gap_mobile','menu_social_gap','menu_social_gap_mobile','menu_pad_top','menu_pad_top_mobile','menu_pad_x','menu_pad_x_mobile','menu_pad_bottom','menu_pad_bottom_mobile'] as $k)$v[str_replace('_','-',$k)]=$s[$k].'px';foreach(['menu_reveal_ms','menu_reveal_start','menu_reveal_step'] as $k)$v[str_replace('_','-',$k)]=$s[$k].'ms';$css=':root{';foreach($v as $k=>$val)$css.='--cb-'.$k.':'.$val.';';return $css.'}';}
 add_action('admin_menu',function(){add_menu_page('CB Studio Manager','CB Studio','manage_options','cb-studio-manager','cbsm_admin','dashicons-admin-customizer',3);});
 add_action('admin_init',function(){register_setting('cbsm_group','cbsm_settings',['type'=>'array','sanitize_callback'=>'cbsm_clean','default'=>cbsm_defaults()]);});
 add_action('admin_enqueue_scripts',function($hook){if($hook!=='toplevel_page_cb-studio-manager')return;wp_enqueue_style('cbsm-admin',plugins_url('assets/admin.css',CBSM_FILE),[],CBSM_VERSION);wp_enqueue_script('cbsm-admin',plugins_url('assets/admin.js',CBSM_FILE),[],CBSM_VERSION,true);wp_localize_script('cbsm-admin','CBSM_ADMIN',['defaults'=>cbsm_defaults()]);});
