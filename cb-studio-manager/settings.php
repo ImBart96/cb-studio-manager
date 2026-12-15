@@ -36,8 +36,25 @@ function cbsm_css_vars($s){$v=['font'=>'"'.$s['font'].'",sans-serif','white'=>$s
 add_action('admin_menu',function(){add_menu_page('CB Studio Manager','CB Studio','manage_options','cb-studio-manager','cbsm_admin','dashicons-admin-customizer',3);});
 add_action('admin_init',function(){register_setting('cbsm_group','cbsm_settings',['type'=>'array','sanitize_callback'=>'cbsm_clean','default'=>cbsm_defaults()]);});
 add_action('admin_enqueue_scripts',function($hook){if($hook!=='toplevel_page_cb-studio-manager')return;wp_enqueue_style('cbsm-admin',plugins_url('assets/admin.css',CBSM_FILE),[],CBSM_VERSION);wp_enqueue_script('cbsm-admin',plugins_url('assets/admin.js',CBSM_FILE),[],CBSM_VERSION,true);wp_localize_script('cbsm-admin','CBSM_ADMIN',['defaults'=>cbsm_defaults()]);});
+add_action('admin_post_cbsm_check_updates',function(){
+ if(!current_user_can('manage_options')||!current_user_can('update_plugins'))wp_die('Accesso non autorizzato.', '', ['response'=>403]);
+ check_admin_referer('cbsm_check_updates');
+ $repo=cbsm_get()['github_repo'];
+ if($repo)delete_site_transient('cbsm_release_'.md5($repo));
+ delete_site_transient('update_plugins');
+ wp_update_plugins();
+ wp_safe_redirect(admin_url('update-core.php'));
+ exit;
+});
 function cbsm_admin(){if(!current_user_can('manage_options'))return;$s=cbsm_get();$preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],home_url('/'));?>
 <div class="wrap cbsm-admin"><div class="cbsm-head"><div><span class="cbsm-eyebrow">CHRISTIAN BARTOLONE / PORTFOLIO</span><h1>CB Studio Manager <small><?php echo esc_html(CBSM_VERSION); ?></small></h1><p>Il controllo del tuo sito, senza modificare il codice.</p></div><span class="cbsm-badge <?php echo $s['enabled']?'on':'';?>"><?php echo $s['enabled']?'Motore attivo':'Modalità sicura';?></span></div>
+<?php if(current_user_can('update_plugins')):?>
+<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:12px 0;">
+<input type="hidden" name="action" value="cbsm_check_updates">
+<?php wp_nonce_field('cbsm_check_updates'); ?>
+<button type="submit" class="button button-secondary">Svuota cache e cerca aggiornamenti</button>
+</form>
+<?php endif; ?>
 <?php settings_errors(); ?>
 <?php if(!$s['enabled']):?><div class="notice notice-info inline"><p><strong>Prima installazione:</strong> il plugin non cambia il sito finché non attivi il motore. Prima della migrazione disattiva gli snippet CB in WPCode (senza cancellarli), poi attiva il motore e salva. I progetti esistenti vengono riutilizzati.</p></div><?php endif;?>
 <form method="post" action="options.php" id="cbsm-form"><?php settings_fields('cbsm_group');?>
