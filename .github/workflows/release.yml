@@ -1,0 +1,29 @@
+name: Release WordPress plugin
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version="${TAG#v}"
+          grep -F "Version: $version" cb-studio-manager/cb-studio-manager.php
+          grep -F "define('CBSM_VERSION','$version')" cb-studio-manager/cb-studio-manager.php
+          find cb-studio-manager -name '*.php' -print0 | xargs -0 -n1 php -l
+          find cb-studio-manager -name '*.js' -print0 | xargs -0 -n1 node --check
+          zip -r cb-studio-manager.zip cb-studio-manager -x '*/.DS_Store'
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" cb-studio-manager.zip --verify-tag --title "$TAG" --generate-notes
