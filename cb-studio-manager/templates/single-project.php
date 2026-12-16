@@ -35,7 +35,7 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <?php foreach(['HOME'=>home_url('/'),'WORKS'=>get_post_type_archive_link('cb_project'),'CONTACT ME'=>$s['contact_url']?:home_url('/contact/')] as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;?>
 </div><div class="cb-menu-right"><div class="cb-menu-projects"><div class="cb-menu-heading">PROJECTS</div>
 <?php foreach($menu_projects as $p):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($p['url']); ?>" <?php if($p['id']===$id)echo 'aria-current="page"'; ?>><?php echo esc_html($p['title']); ?></a></div><?php endforeach;?>
-<div class="cb-menu-link-row cb-menu-all-works"><a href="<?php echo esc_url(get_post_type_archive_link('cb_project')?:home_url('/works/')); ?>">VIEW ALL WORKS →</a></div>
+<div class="cb-menu-link-row cb-menu-all-works"><a href="<?php echo esc_url(get_post_type_archive_link('cb_project')?:home_url('/works/')); ?>">others ..</a></div>
 </div><div class="cb-menu-socials"><?php $social=array_filter(['INSTAGRAM'=>$s['instagram'],'LINKEDIN'=>$s['linkedin'],'YOUTUBE'=>$s['youtube']]);if($social):?><div class="cb-menu-heading">SOCIALS</div><?php foreach($social as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;endif;?></div></div></div></nav><?php endif;?>
 <main class="cbw-main">
 <section class="cbw-hero" aria-label="<?php echo esc_attr(get_the_title()); ?>">
