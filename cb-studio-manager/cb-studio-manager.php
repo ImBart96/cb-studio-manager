@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.3.6
+ * Version: 1.3.7
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.3.6');
+define('CBSM_VERSION','1.3.7');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -50,7 +50,8 @@ function cbsm_home_projects(){static $projects=null;if($projects===null)$project
 add_filter('wp_resource_hints',function($urls,$relation){
  if($relation!=='preconnect'||!cbsm_enabled()||(!is_front_page()&&!is_home()))return $urls;
  $p=cbsm_home_projects();if(!$p)return $urls;
- $u=wp_parse_url($p[0]['video']);if(!empty($u['host'])&&!empty($u['scheme']))$urls[]=$u['scheme'].'://'.$u['host'].(isset($u['port'])?':'.$u['port']:'');
+ $src=wp_is_mobile()&&!empty($p[0]['mobile_video'])?$p[0]['mobile_video']:$p[0]['video'];
+ $u=wp_parse_url($src);if(!empty($u['host'])&&!empty($u['scheme'])){$origin=$u['scheme'].'://'.$u['host'].(isset($u['port'])?':'.$u['port']:'');if(!in_array($origin,$urls,true))$urls[]=$origin;}
  return $urls;
 },10,2);
 add_filter('render_block_core/video',function($html,$block){
