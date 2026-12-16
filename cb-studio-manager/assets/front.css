@@ -22,3 +22,6 @@ body.cbsm-home .wp-site-blocks,body.cbsm-home .wp-block-post-content{margin:0!im
 /* Mobile project gestures must reach the slider, not native video controls or browser panning. */
 .cb-home .cb-project,.cb-home .cb-title a,.cb-home .cb-title a::after{touch-action:none}
 .cb-home .cb-video video,.cb-home .cb-slide video{pointer-events:none}
+
+/* Native vertical movement on touch screens, including pull to refresh. */
+@media (pointer:coarse){html:has(body.cbsm-home:not(.cbw-live)),body.cbsm-home:not(.cbw-live){overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-x:none;overscroll-behavior-y:auto}body.cbsm-home:not(.cbw-live){min-height:calc(100dvh + 1px);background:var(--cb-black)}body.cbsm-home:not(.cbw-live) .cb-home,body.cbsm-home:not(.cbw-live) .cb-project,body.cbsm-home:not(.cbw-live) .cb-title a,body.cbsm-home:not(.cbw-live) .cb-title a::after{touch-action:pan-y}}
