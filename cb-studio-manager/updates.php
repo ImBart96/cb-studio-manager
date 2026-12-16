@@ -5,7 +5,7 @@ function cbsm_update_repo(){ $repo=cbsm_get()['github_repo'];return preg_match('
 function cbsm_trusted_repo(){return strcasecmp(cbsm_update_repo(),'ImBart96/cb-studio-manager')===0;}
 function cbsm_auto_on(){return cbsm_trusted_repo()&&!empty(cbsm_get()['github_auto_update'])&&!get_option('cbsm_auto_paused',false);}
 function cbsm_release_offer($version=''){
- $repo=cbsm_update_repo();if(!$repo)return new WP_Error('cbsm_repo','Repository non configurato.');
+ $repo=cbsm_update_repo();if(!$repo||!cbsm_trusted_repo())return new WP_Error('cbsm_repo','Repository CB Studio non autorizzato.');
  if($version!==''&&!preg_match('/^\d+\.\d+\.\d+$/',$version))return new WP_Error('cbsm_version','Versione non valida.');
  $key='cbsm_release_'.md5($repo.($version?'/v'.$version:''));
  $release=get_site_transient($key);
@@ -19,12 +19,36 @@ function cbsm_release_offer($version=''){
  }
  $v=ltrim((string)($release['tag_name']??''),'vV');
  if(!preg_match('/^\d+\.\d+\.\d+$/',$v)||($version&&$v!==$version))return new WP_Error('cbsm_version','Versione non valida.');
+ $manifest='';foreach(($release['assets']??[]) as $a){
+  $expected_manifest='https://github.com/'.$repo.'/releases/download/v'.$v.'/cb-studio-manager.zip.sha256';
+  if(($a['name']??'')==='cb-studio-manager.zip.sha256'&&strcasecmp($a['browser_download_url']??'',$expected_manifest)===0)$manifest=$expected_manifest;
+ }
  foreach(($release['assets']??[]) as $a){
   $url=$a['browser_download_url']??'';$expected='https://github.com/'.$repo.'/releases/download/v'.$v.'/cb-studio-manager.zip';
-  if(($a['name']??'')==='cb-studio-manager.zip'&&strcasecmp($url,$expected)===0)return ['slug'=>'cb-studio-manager','version'=>$v,'url'=>'https://github.com/'.$repo,'package'=>$url,'requires_php'=>'7.4'];
+  if(($a['name']??'')==='cb-studio-manager.zip'&&strcasecmp($url,$expected)===0)return ['slug'=>'cb-studio-manager','version'=>$v,'url'=>'https://github.com/'.$repo,'package'=>$url,'requires_php'=>'7.4','sha256'=>preg_match('/^sha256:([a-f0-9]{64})$/i',(string)($a['digest']??''),$digest)?strtolower($digest[1]):'','manifest'=>$manifest];
  }
  return new WP_Error('cbsm_asset','Pacchetto della release non disponibile.');
 }
+/* Check the exact release and its SHA-256 before handing a package to WordPress. */
+add_filter('upgrader_pre_download',function($reply,$package,$upgrader,$extra){
+ if(($extra['plugin']??'')!==plugin_basename(CBSM_FILE))return $reply;
+ if(is_wp_error($reply))return $reply;
+ if(!preg_match('~^https://github\.com/ImBart96/cb-studio-manager/releases/download/v(\d+\.\d+\.\d+)/cb-studio-manager\.zip$~i',$package,$match))return new WP_Error('cbsm_package','Pacchetto CB Studio non autorizzato.');
+ $offer=cbsm_release_offer($match[1]);if(is_wp_error($offer))return $offer;
+ $hash=$offer['sha256'];
+ if(!$hash&&$offer['manifest']){
+  $response=wp_safe_remote_get($offer['manifest'],['timeout'=>15,'limit_response_size'=>512]);
+  if(!is_wp_error($response)&&wp_remote_retrieve_response_code($response)===200&&preg_match('/^([a-f0-9]{64})\s+\*?cb-studio-manager\.zip\s*$/i',trim(wp_remote_retrieve_body($response)),$m))$hash=strtolower($m[1]);
+ }
+ // Historical versions predate checksums; permit an explicit rollback to them.
+ if(!$hash&&version_compare($match[1],'1.4.1','<'))return $reply;
+ if(!$hash)return new WP_Error('cbsm_checksum','Checksum CB Studio non disponibile: installazione annullata.');
+ $file=is_string($reply)&&is_file($reply)?$reply:download_url($offer['package'],300);
+ if(is_wp_error($file))return $file;
+ $actual=hash_file('sha256',$file);
+ if(!$actual||!hash_equals($hash,$actual)){if($file!==$reply)@unlink($file);return new WP_Error('cbsm_checksum','Pacchetto CB Studio non integro: installazione annullata.');}
+ return $file;
+},20,4);
 add_filter('update_plugins_github.com',function($update,$plugin_data,$plugin_file,$locales){
  if($plugin_file!==plugin_basename(CBSM_FILE))return $update;
  $offer=cbsm_release_offer();
