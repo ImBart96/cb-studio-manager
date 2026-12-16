@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.3.0');
+define('CBSM_VERSION','1.3.1');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -39,7 +39,7 @@ add_action('wp_enqueue_scripts',function(){
  wp_enqueue_script('cbsm-front',plugins_url('assets/front.js',__FILE__),['cbsm-transition'],CBSM_VERSION,true);
  $projects=cbsm_home_projects();
  $preview=isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview');
- $config=['settings'=>$s,'projects'=>$projects,'menu_projects'=>cbsm_menu_projects(),'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
+ $config=['version'=>CBSM_VERSION,'settings'=>$s,'projects'=>$projects,'menu_projects'=>cbsm_menu_projects(),'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
  unset($config['settings']['github_repo']);
  wp_add_inline_script('cbsm-front','window.CBSM_CONFIG='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 });
