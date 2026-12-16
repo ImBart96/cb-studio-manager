@@ -24,3 +24,18 @@ body.cbw-live .cb-menu-backdrop{z-index:1000}
 .cbw-hero-video.is-error{visibility:hidden}.cbw-youtube-player{width:100%;aspect-ratio:16/9;margin-top:clamp(24px,5vw,56px);background:#111;border-radius:8px;overflow:hidden}.cbw-youtube-player iframe{display:block;width:100%;height:100%;border:0}
 body.cbsm-responsive .cbw-details>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:809.98px){body.cbsm-responsive .cbw-main,body.cbsm-responsive .cbw-live-layer{--work-hero-mobile:clamp(48vh,calc(var(--work-hero)*.86),75vh);--work-gutter-mobile:clamp(4%,calc(var(--work-gutter)*.7),10%);--work-pad-mobile:clamp(24px,calc(var(--work-pad)*.5),65px);--work-body-mobile:clamp(15px,calc(var(--work-body)*.72),23px);--work-gap-mobile:clamp(10px,calc(var(--work-gap)*.6),28px);--work-card-mobile:clamp(50%,calc(var(--work-card)*2.1),85%)}}
+
+/* Project footer and adjacent-project previews. */
+.cbw-footer,.cbw-live-layer .cbw-footer{background:var(--work-footer-bg,#fff);color:var(--work-footer-text,#111);font-size:clamp(10px,2.7vw,var(--work-footer-size,13px));font-weight:var(--work-footer-weight,500);padding-block:var(--work-footer-spacing,30px)}
+.cbw-adjacent a{position:relative;isolation:isolate;overflow:hidden;background:var(--work-nav-bg,#f4f4f4);color:var(--work-nav-text,#111);overflow-wrap:anywhere}
+.cbw-adjacent a:hover{background:var(--work-nav-bg,#f4f4f4)}
+.cbw-adjacent strong{position:relative;font-size:clamp(14px,2.1vw,var(--work-nav-size,30px));font-weight:var(--work-nav-weight,700)}
+.cbw-adjacent small{position:relative;color:inherit;opacity:.72}
+.cbw-nav-media{position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;transition:opacity .25s;background:#111}
+.cbw-nav-media img,.cbw-nav-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cbw-nav-media video{opacity:0}.cbw-nav-media:has(video){background:#111}.cbw-nav-media video:not([src]){display:none}
+.cbw-nav-media::after{content:"";position:absolute;inset:0;background:#0007}
+.cbw-adjacent a.is-previewing .cbw-nav-media{opacity:1}.cbw-adjacent a.is-previewing{color:white}
+.cbw-adjacent a.is-previewing .cbw-nav-media video.is-playing{opacity:1}
+@media(prefers-reduced-motion:reduce){.cbw-nav-media{transition:none}}
+.cbw-card video[data-src]{cursor:pointer}
