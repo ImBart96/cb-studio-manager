@@ -20,3 +20,7 @@ body.cbw-live .cb-menu-backdrop{z-index:1000}
 
 /* Native poster is drawn by the visible video element on direct project links. */
 .cbw-hero-video{opacity:1}
+
+.cbw-hero-video.is-error{visibility:hidden}.cbw-youtube-player{width:100%;aspect-ratio:16/9;margin-top:clamp(24px,5vw,56px);background:#111;border-radius:8px;overflow:hidden}.cbw-youtube-player iframe{display:block;width:100%;height:100%;border:0}
+body.cbsm-responsive .cbw-details>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:809.98px){body.cbsm-responsive .cbw-main,body.cbsm-responsive .cbw-live-layer{--work-hero-mobile:clamp(48vh,calc(var(--work-hero)*.86),75vh);--work-gutter-mobile:clamp(4%,calc(var(--work-gutter)*.7),10%);--work-pad-mobile:clamp(24px,calc(var(--work-pad)*.5),65px);--work-body-mobile:clamp(15px,calc(var(--work-body)*.72),23px);--work-gap-mobile:clamp(10px,calc(var(--work-gap)*.6),28px);--work-card-mobile:clamp(50%,calc(var(--work-card)*2.1),85%)}}
