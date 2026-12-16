@@ -32,3 +32,13 @@ body.cbsm-home .wp-site-blocks,body.cbsm-home .wp-block-post-content{margin:0!im
 
 /* On touch the document gesture handler covers the project: no invisible fixed hit target over the UI. */
 @media (pointer:coarse){.cb-home .cb-title a::after{display:none;pointer-events:none}.cb-menu-trigger{touch-action:manipulation;pointer-events:auto}}
+
+/* Native browser pull-to-refresh only at slide zero. A fixed viewport keeps the
+   project steady while the root is allowed to overscroll for browser UI. */
+@media (pointer:coarse){
+ html:has(body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open)),body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open){overflow-y:auto!important;overscroll-behavior-y:auto;overscroll-behavior-x:none}
+ body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open){min-height:calc(100dvh + 1px)}
+ body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open) .wp-site-blocks,body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open) .wp-block-post-content{overflow:visible!important;overscroll-behavior-y:auto}
+ body.cbsm-home:not(.cbw-live) .cb-home{position:fixed;inset:0;height:100dvh;min-height:0;width:100%;margin:0!important}
+ body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open) .cb-home,body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open) .cb-project,body.cbsm-home.cbsm-refresh-ready:not(.cbw-live):not(.cb-menu-open) .cb-title a{touch-action:pan-y;touch-action:pan-up;overscroll-behavior-y:auto}
+}
