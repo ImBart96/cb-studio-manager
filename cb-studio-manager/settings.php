@@ -69,6 +69,7 @@ function cbsm_schema(){return [
  ]],
  'updates'=>['Aggiornamenti',[
  'github_repo'=>['Repository GitHub pubblico (proprietario/repository)','repo',''],
+ 'github_auto_update'=>['Aggiorna automaticamente da GitHub (ogni 15 minuti)','checkbox',1],
  ]],
  ];}
 function cbsm_defaults(){ $out=[]; foreach(cbsm_schema() as $section)foreach($section[1] as $k=>$f)$out[$k]=$f[2];return $out;}
@@ -109,12 +110,19 @@ $has_update=is_object($available)&&!empty($available->new_version)&&version_comp
 <span id="cbsm-update-status" role="status" aria-live="polite"></span>
 <a id="cbsm-update-fallback" href="<?php echo esc_url(admin_url('plugins.php'));?>" hidden>Apri aggiornamenti WordPress</a>
 </form>
+<div class="notice notice-info inline"><p><strong>Aggiornamenti automatici: <?php echo cbsm_auto_on()?'attivi':(get_option('cbsm_auto_paused')?'in pausa':'disattivati'); ?></strong> · Controllo ogni 15 minuti circa. <?php $checked=get_option('cbsm_auto_checked');if($checked):?> Ultimo controllo: <?php echo esc_html(wp_date('d/m/Y H:i',(int)$checked));?>.<?php endif;?> <?php echo esc_html(get_option('cbsm_auto_status',''));?></p>
+<?php if(cbsm_trusted_repo()&&(cbsm_previous_release()||get_option('cbsm_auto_paused')||get_option('cbsm_auto_failed'))):?>
+<form method="post" action="<?php echo esc_url(admin_url('admin-post.php'));?>" style="padding-bottom:10px">
+<input type="hidden" name="action" value="cbsm_update_control"><?php wp_nonce_field('cbsm_update_control');?>
+<?php if(get_option('cbsm_auto_paused')||get_option('cbsm_auto_failed')):?><button name="cbsm_mode" value="resume" class="button">Riattiva aggiornamenti</button><?php endif;?>
+<?php if(cbsm_previous_release()):?><button name="cbsm_mode" value="rollback" class="button" onclick="return confirm('Ripristinare la release precedente? Gli aggiornamenti automatici verranno sospesi. Le impostazioni rimarranno intatte.')">Ripristina release <?php echo esc_html(cbsm_previous_release());?></button><?php endif;?>
+</form><?php endif;?></div>
 <?php endif; ?>
 <?php settings_errors(); ?>
 <?php if(!$s['enabled']):?><div class="notice notice-info inline"><p><strong>Prima installazione:</strong> il plugin non cambia il sito finché non attivi il motore. Prima della migrazione disattiva gli snippet CB in WPCode (senza cancellarli), poi attiva il motore e salva. I progetti esistenti vengono riutilizzati.</p></div><?php endif;?>
 <form method="post" action="options.php" id="cbsm-form"><?php settings_fields('cbsm_group');?>
 <div class="cbsm-layout"><aside class="cbsm-nav"><?php foreach(cbsm_schema() as $key=>$section):?><button type="button" data-tab="<?php echo esc_attr($key);?>"><?php echo esc_html($section[0]);?></button><?php endforeach;?><a href="<?php echo esc_url(admin_url('admin.php?page=cbsm-portfolio'));?>">Portfolio</a></aside>
-<div class="cbsm-controls"><?php foreach(cbsm_schema() as $key=>$section):?><section data-panel="<?php echo esc_attr($key);?>" hidden><h2><?php echo esc_html($section[0]);?></h2><?php if($key==='updates'):?><p>Pubblica una release GitHub con un file <code>cb-studio-manager.zip</code>, poi inserisci il repository. Gli aggiornamenti appariranno nella normale schermata Plugin di WordPress. L'installazione automatica si abilita lì. Nessun repository è configurato per impostazione predefinita.</p><?php endif;?><?php
+<div class="cbsm-controls"><?php foreach(cbsm_schema() as $key=>$section):?><section data-panel="<?php echo esc_attr($key);?>" hidden><h2><?php echo esc_html($section[0]);?></h2><?php if($key==='updates'):?><p>Il plugin controlla GitHub ogni 15 minuti circa, quando WordPress esegue le attività pianificate. Le release precedenti restano disponibili per il ripristino. Le impostazioni del portfolio non vengono modificate. L'aggiornamento automatico è riservato al repository originale di CB Studio.</p><?php endif;?><?php
 $groups=$key==='menu'?['Aspetto'=>['menu_enabled','menu_label','close_label','menu_bg','menu_text','accent','menu_radius','menu_dim'],'Dimensioni'=>['menu_width','menu_pad_x','menu_pad_x_mobile'],'Tipografia'=>['menu_pages_size','menu_pages_size_mobile','menu_projects_size','menu_projects_size_mobile','menu_socials_size','menu_socials_size_mobile','menu_heading_size','menu_heading_size_mobile'],'Spaziatura'=>['menu_pages_line','menu_pages_line_mobile','menu_projects_line','menu_projects_line_mobile','menu_socials_line','menu_socials_line_mobile','menu_column_gap','menu_column_gap_mobile','menu_social_gap','menu_social_gap_mobile'],'Animazione'=>['menu_ms','menu_reveal_ms'],'Social'=>['instagram','linkedin','youtube'],'Impostazioni avanzate'=>['menu_heading_line','menu_heading_line_mobile','menu_heading_pad','menu_heading_pad_mobile','menu_heading_gap','menu_heading_gap_mobile','menu_pad_top','menu_pad_top_mobile','menu_pad_bottom','menu_pad_bottom_mobile','menu_reveal_start','menu_reveal_step']]:[''=>$key==='general'?array_values(array_diff(array_keys($section[1]),['accent'])):array_keys($section[1])];
 $all_fields=$section[1];if($key==='menu')$all_fields['accent']=cbsm_schema()['general'][1]['accent'];
 if($key==='menu'):?>
