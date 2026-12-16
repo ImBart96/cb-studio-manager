@@ -17,3 +17,6 @@ body.cbw-live.cbw-live-scrolled:not(.cb-menu-open) .cb-menu-trigger{background:#
 body.cbw-live.cbw-live-scrolled:not(.cb-menu-open) .cb-menu-trigger span{color:#111;mix-blend-mode:normal}
 body.cbw-live .cb-menu-backdrop{z-index:1000}
 @media(prefers-reduced-motion:reduce){.cbw-live-layer .cbw-sheet,.cbw-live-layer .cbw-logo,.cbw-live-layer .cbw-back,.cbw-live-layer .cbw-adjacent,.cbw-live-layer .cbw-footer{transition:none}}
+
+/* Native poster is drawn by the visible video element on direct project links. */
+.cbw-hero-video{opacity:1}
