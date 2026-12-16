@@ -14,5 +14,11 @@ function cbsm_project_poster($id,$video){
  $featured=get_the_post_thumbnail_url($id,'full');if($featured)return $featured;
  $file=rawurldecode(wp_basename((string)wp_parse_url($video,PHP_URL_PATH)));
  $frames=['BERLINO - NOISY and BW Footage Edit - Lumix S5IIX.mp4'=>'berlin.jpg','master off skalia youtube.mp4'=>'skalia.jpg'];
- return isset($frames[$file])?plugins_url('assets/posters/'.$frames[$file],CBSM_FILE):'';
+ if(isset($frames[$file]))return plugins_url('assets/posters/'.$frames[$file],CBSM_FILE);
+ $cover=esc_url_raw(get_post_meta($id,'cb_cover_url',true),['http','https']);if($cover)return $cover;
+ foreach(['cb_gallery_urls','cb_carousel_image_urls'] as $key){
+  $raw=(string)get_post_meta($id,$key,true);
+  foreach(preg_split('/\s+(?=https?:\/\/)/i',trim($raw)) as $image){$image=esc_url_raw(trim($image),['http','https']);if($image)return $image;}
+ }
+ return '';
 }
