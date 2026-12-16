@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.3.2
+ * Version: 1.3.3
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.3.2');
+define('CBSM_VERSION','1.3.3');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -69,7 +69,7 @@ add_filter('render_block_core/video',function($html,$block){
 /* Published project links are independent of the homepage slideshow. */
 function cbsm_menu_projects(){
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>'publish','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
- $out=[];foreach($posts as $p){$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
+ $out=[];foreach($posts as $p){$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$video=esc_url_raw(get_post_meta($p->ID,'cb_home_video',true),['http','https']);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'video'=>$video,'mobile_video'=>esc_url_raw(get_post_meta($p->ID,'cb_home_video_mobile',true),['http','https']),'poster'=>cbsm_project_poster($p->ID,$video),'year'=>get_post_meta($p->ID,'cb_year',true),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
  usort($out,function($a,$b){return ($a['order']<=>$b['order'])?:($a['id']<=>$b['id']);});return $out;
 }
 
