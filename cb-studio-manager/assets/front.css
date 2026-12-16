@@ -105,3 +105,9 @@ body.cbsm-responsive .cb-menu-projects a{line-height:max(1.2em,var(--cb-menu-pro
  body.cbsm-responsive .cb-menu-pages{grid-area:pages}body.cbsm-responsive .cb-menu-right{display:contents}body.cbsm-responsive .cb-menu-projects{grid-area:projects}body.cbsm-responsive .cb-menu-socials{grid-area:socials;margin-top:0}
 }
 @media(min-width:810px){.cb-menu-grid{grid-template-rows:min-content 1fr;align-content:start}}
+
+/* Single-line project names; the script fits only labels too wide for their column. */
+.cb-menu-projects .cb-menu-link-row:not(.cb-menu-all-works) a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;max-width:100%}
+.cb-menu-all-works{border:0;padding:0;margin-top:3px}
+.cb-menu-panel .cb-menu-all-works a{color:#777!important;font-size:clamp(10px,.8em,13px);font-weight:400}
+.cb-menu-panel .cb-menu-all-works a:hover{color:var(--cb-menu-accent)!important}
