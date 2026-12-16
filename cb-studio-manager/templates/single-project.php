@@ -34,8 +34,8 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 </div><div class="cb-menu-socials"><?php $social=array_filter(['INSTAGRAM'=>$s['instagram'],'LINKEDIN'=>$s['linkedin'],'YOUTUBE'=>$s['youtube']]);if($social):?><div class="cb-menu-heading">SOCIALS</div><?php foreach($social as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;endif;?></div></div></div></nav><?php endif;?>
 <main class="cbw-main">
 <section class="cbw-hero" aria-label="<?php echo esc_attr(get_the_title()); ?>">
-<?php if($poster):?><img class="cbw-hero-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high"><?php endif;?>
-<?php if($video):?><video class="cbw-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?> aria-hidden="true"><?php if($mobile):?><source src="<?php echo esc_url($mobile); ?>" media="(max-width: 809px)"><?php endif;?><source src="<?php echo esc_url($video); ?>"></video><?php endif;?>
+<?php if($poster&&!$video):?><img class="cbw-hero-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high"><?php endif;?>
+<?php if($video):?><video class="cbw-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?> aria-hidden="true"><source src="<?php echo esc_url(wp_is_mobile()&&$mobile?$mobile:$video); ?>"></video><?php endif;?>
 <div class="cbw-hero-shade"></div><a class="cbw-back" href="<?php echo esc_url(home_url('/')); ?>">BACK</a>
 </section>
 <article class="cbw-sheet">
