@@ -39,3 +39,21 @@ body.cbsm-responsive .cbw-details>div{min-width:0;overflow-wrap:anywhere}
 .cbw-adjacent a.is-previewing .cbw-nav-media video.is-playing{opacity:1}
 @media(prefers-reduced-motion:reduce){.cbw-nav-media{transition:none}}
 .cbw-card video[data-src]{cursor:pointer}
+
+/* Persistent return link: difference blending keeps the label legible. */
+.cbw-back{position:fixed;top:65%;left:var(--cb-margin-desktop);z-index:95;display:grid;place-items:center;min-width:62px;height:32px;padding:0 10px;overflow:hidden;border-radius:var(--cb-button-radius);mix-blend-mode:difference;color:#fff!important;opacity:1;font:500 13px var(--cb-font);transform:translateY(-50%)}
+.cbw-back::before{content:"";position:absolute;inset:0;background:#fff;transform:translateX(-101%);transition:transform 250ms ease-in-out}
+.cbw-back span{position:relative;z-index:1;mix-blend-mode:difference;color:#fff}
+.cbw-back:hover{opacity:1}
+@media(hover:hover) and (pointer:fine){.cbw-back:hover::before,.cbw-back:focus-visible::before{transform:translateX(0)}}
+@media(max-width:809.98px){.cbw-back{left:var(--cb-margin-mobile);min-width:52px;padding-inline:6px;top:65%;}}
+@media(prefers-reduced-motion:reduce){.cbw-back::before{transition:none}}
+/* Post images stay at their native proportions, independently of reel sizing. */
+.cbw-carousel-posts .cbw-track{gap:var(--work-post-gap,16px);align-items:center}
+.cbw-carousel-posts .cbw-post-card{flex:0 0 auto;aspect-ratio:auto;max-width:min(82vw,680px);background:transparent;border-radius:var(--work-post-radius,12px);scroll-margin-left:0}
+.cbw-carousel-posts .cbw-post-card img{display:block;width:auto;height:auto;max-height:var(--work-post-height,280px);max-width:100%;object-fit:contain}
+@media(max-width:809.98px){.cbw-carousel-posts .cbw-post-card img{max-height:min(var(--work-post-height,280px),38dvh)}}
+
+.cbw-carousel-reels .cbw-track{gap:var(--work-reel-gap,28px)}
+.cbw-carousel .cbw-track{scroll-padding-inline:var(--cb-margin-desktop)}.cbw-carousel .cbw-card{scroll-margin-left:0}
+@media(max-width:809.98px){.cbw-carousel .cbw-track{scroll-padding-inline:var(--cb-margin-mobile)}.cbw-carousel-reels .cbw-track{gap:clamp(0px,calc(var(--work-reel-gap,28px)*.6),40px)}}

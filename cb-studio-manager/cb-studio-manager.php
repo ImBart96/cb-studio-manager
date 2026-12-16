@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.0');
+define('CBSM_VERSION','1.4.1');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -28,6 +28,8 @@ add_action('wp_enqueue_scripts',function(){
  $s=cbsm_get();
  wp_enqueue_style('cbsm-front',plugins_url('assets/front.css',__FILE__),[],CBSM_VERSION);
  wp_add_inline_style('cbsm-front',cbsm_css_vars($s));
+ wp_enqueue_script('cbsm-logo',plugins_url('assets/logo.js',__FILE__),[],CBSM_VERSION,true);
+ wp_add_inline_script('cbsm-logo','window.CBSM_HOME_URL='.wp_json_encode(home_url('/'),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
  $cursor=array_intersect_key($s,array_flip(['cursor_enabled','cursor_size','cursor_color','cursor_label','cursor_label_size','cursor_x','cursor_y','cursor_smooth']));
  $cursor['preview']=isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview');
  wp_enqueue_script('cbsm-cursor',plugins_url('assets/cursor.js',__FILE__),[],CBSM_VERSION,true);
@@ -49,7 +51,8 @@ add_action('wp_enqueue_scripts',function(){
  unset($config['settings']['github_repo'],$config['settings']['github_auto_update'],$config['settings']['favicon_id']);
  wp_add_inline_script('cbsm-front','window.CBSM_CONFIG='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 });
-add_action('template_redirect',function(){if(isset($_GET['cbsm_preview'])&&current_user_can('manage_options'))nocache_headers();});
+add_filter('render_block_data',function($block){if(cbsm_enabled()&&($block['blockName']??'')==='core/site-logo'){$block['attrs']['isLink']=true;$block['attrs']['linkTarget']='';}return $block;});
+add_action('template_redirect',function(){if((isset($_GET['cbsm_preview'])&&current_user_can('manage_options'))||(is_singular('cb_project')&&get_post_field('post_password',get_queried_object_id())!==''))nocache_headers();});
 
 /* Start the first project directly from server-rendered markup, before slider JS. */
 function cbsm_home_projects(){static $projects=null;if($projects===null)$projects=cbsm_projects();return $projects;}
@@ -77,7 +80,7 @@ add_filter('render_block_core/video',function($html,$block){
 /* Published project links are independent of the homepage slideshow. */
 function cbsm_menu_projects(){
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>'publish','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
- $out=[];foreach($posts as $p){$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$media=cbsm_project_hero_media($p->ID);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'video'=>$media['video'],'mobile_video'=>$media['mobile_video'],'poster'=>$media['poster'],'year'=>get_post_meta($p->ID,'cb_year',true),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
+ $out=[];foreach($posts as $p){if(!empty($p->post_password))continue;$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$media=cbsm_project_hero_media($p->ID);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'video'=>$media['video'],'mobile_video'=>$media['mobile_video'],'poster'=>$media['poster'],'year'=>get_post_meta($p->ID,'cb_year',true),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
  usort($out,function($a,$b){return ($a['order']<=>$b['order'])?:($a['id']<=>$b['id']);});return $out;
 }
 
@@ -87,7 +90,7 @@ add_filter('template_include',function($template){
  return $template;
 },99);
 function cbsm_work_vars($s){
- $units=['hero'=>'vh','hero_mobile'=>'vh','radius'=>'px','width'=>'px','gutter'=>'%','gutter_mobile'=>'%','pad'=>'px','pad_mobile'=>'px','title'=>'px','body'=>'px','body_mobile'=>'px','gap'=>'px','gap_mobile'=>'px','card'=>'%','card_mobile'=>'%','card_radius'=>'px','footer_size'=>'px','footer_spacing'=>'px','nav_size'=>'px'];
+ $units=['hero'=>'vh','hero_mobile'=>'vh','radius'=>'px','width'=>'px','gutter'=>'%','gutter_mobile'=>'%','pad'=>'px','pad_mobile'=>'px','title'=>'px','body'=>'px','body_mobile'=>'px','gap'=>'px','gap_mobile'=>'px','card'=>'%','card_mobile'=>'%','card_radius'=>'px','footer_size'=>'px','footer_spacing'=>'px','nav_size'=>'px','post_height'=>'px','post_gap'=>'px','post_radius'=>'px','reel_gap'=>'px'];
  $css='';foreach($units as $k=>$unit)$css.='--work-'.str_replace('_','-',$k).':'.(float)$s['work_'.$k].$unit.';';
  $css.='--work-bg:'.(sanitize_hex_color($s['work_bg'])?:'#fff').';--work-text:'.(sanitize_hex_color($s['work_text'])?:'#111').';--work-dim:'.max(0,min(1,(float)$s['work_dim']/100)).';';
  foreach(['footer_weight','nav_weight'] as $k)$css.='--work-'.str_replace('_','-',$k).':'.(int)$s['work_'.$k].';';

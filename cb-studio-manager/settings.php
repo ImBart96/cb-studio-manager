@@ -67,7 +67,13 @@ function cbsm_schema(){return [
  'work_pad'=>['Spazio verticale desktop (px)','range',70,12,150,2],'work_pad_mobile'=>['Spazio verticale mobile (px)','range',32,12,100,2],
  'work_title'=>['Dimensione massima titolo (px)','range',84,30,140,2],'work_body'=>['Dimensione testo desktop (px)','range',25,14,40,1],'work_body_mobile'=>['Dimensione testo mobile (px)','range',16,12,28,1],
  'work_gap'=>['Spazio tra immagini desktop (px)','range',28,0,80,2],'work_gap_mobile'=>['Spazio tra immagini mobile (px)','range',12,0,50,1],
- 'work_card'=>['Larghezza clip desktop (%)','range',29,15,80,1],'work_card_mobile'=>['Larghezza clip mobile (%)','range',65,35,95,1],'work_card_radius'=>['Raggio clip (px)','range',24,0,60,1],
+ ]],
+ 'work_carousel'=>['Caroselli progetti',[
+ 'work_post_height'=>['Post: altezza massima (px)','range',280,100,560,10],
+ 'work_post_gap'=>['Post: distanza tra immagini (px)','range',16,0,50,1],
+ 'work_card'=>['Larghezza reel desktop (%)','range',29,15,80,1],'work_card_mobile'=>['Larghezza reel mobile (%)','range',65,35,95,1],'work_card_radius'=>['Raggio reel (px)','range',24,0,60,1],
+ 'work_post_radius'=>['Post: angoli arrotondati (px)','range',12,0,40,1],
+ 'work_reel_gap'=>['Reel: distanza tra video (px)','range',28,0,80,2],
  ]],
  'work_footer'=>['Footer progetti',[
  'work_footer_size'=>['Dimensione testo footer (px)','range',13,10,26,1],
@@ -143,7 +149,8 @@ $primary=[
  'grain'=>['grain_enabled','grain_opacity','grain_size'],
  'cursor'=>['cursor_enabled','cursor_size','cursor_label','cursor_smooth'],
  'menu'=>['menu_enabled','menu_label','close_label','menu_bg','menu_text','menu_projects_size','menu_projects_line','menu_ms','instagram','linkedin','youtube'],
- 'work'=>['work_logo','work_bg','work_text','work_hero','work_width','work_title','work_body','work_gap','work_card'],
+ 'work'=>['work_logo','work_bg','work_text','work_hero','work_width','work_title','work_body','work_gap'],
+ 'work_carousel'=>['work_post_height','work_post_gap','work_post_radius','work_card','work_reel_gap','work_card_radius'],
  'work_footer'=>array_keys(cbsm_schema()['work_footer'][1]),
  'updates'=>['github_auto_update'],
 ];

@@ -24,6 +24,7 @@ jobs:
           find cb-studio-manager -name '*.php' -print0 | xargs -0 -n1 php -l
           find cb-studio-manager -name '*.js' -print0 | xargs -0 -n1 node --check
           zip -r cb-studio-manager.zip cb-studio-manager -x '*/.DS_Store'
+          sha256sum cb-studio-manager.zip > cb-studio-manager.zip.sha256
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Publish new version
         env:
@@ -33,5 +34,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Version already published; bump plugin version for changes."
           else
-            gh release create "$TAG" cb-studio-manager.zip --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            gh release create "$TAG" cb-studio-manager.zip cb-studio-manager.zip.sha256 --target "$GITHUB_SHA" --title "$TAG" --generate-notes
           fi
