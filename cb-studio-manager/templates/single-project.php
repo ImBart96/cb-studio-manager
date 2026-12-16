@@ -3,6 +3,10 @@ if (!defined('ABSPATH')) exit;
 if (!have_posts()) return;
 the_post();
 $id=get_the_ID();$s=cbsm_get();
+if(post_password_required($id)){
+ ?><!doctype html><html <?php language_attributes(); ?>><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head><body <?php body_class('cbsm-work'); ?>><?php wp_body_open(); ?><main class="cbw-inner" style="padding-block:3rem"><a href="<?php echo esc_url(home_url('/')); ?>">← BACK</a><h1><?php the_title(); ?></h1><?php echo get_the_password_form($id); ?></main><?php wp_footer(); ?></body></html><?php
+ return;
+}
 $meta=function($key)use($id){return (string)get_post_meta($id,$key,true);};
 $url=function($key)use($meta){return esc_url($meta($key),['http','https']);};
 $list=function($key)use($meta){return array_values(array_filter(array_map(function($v){return esc_url(trim($v),['http','https']);},preg_split('/\r\n|\r|\n/',$meta($key)))));};
@@ -36,8 +40,9 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <section class="cbw-hero" aria-label="<?php echo esc_attr(get_the_title()); ?>">
 <?php if($poster):?><img class="cbw-hero-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high"><?php endif;?>
 <?php if($video):?><video class="cbw-hero-video" src="<?php echo esc_url(wp_is_mobile()&&$mobile?$mobile:$video);?>" autoplay muted loop playsinline webkit-playsinline preload="auto" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?> aria-hidden="true"></video><?php endif;?>
-<div class="cbw-hero-shade"></div><a class="cbw-back" href="<?php echo esc_url(home_url('/')); ?>">BACK</a>
+<div class="cbw-hero-shade"></div>
 </section>
+<a class="cbw-back" href="<?php echo esc_url(home_url('/')); ?>"><span>BACK</span></a>
 <article class="cbw-sheet">
 <div class="cbw-inner">
 <h1><?php the_title(); ?></h1>
@@ -48,8 +53,10 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <?php if($gallery):?><div class="cbw-gallery"><?php foreach($gallery as $i=>$image):?><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"><?php endforeach;?></div><?php endif;?>
 <?php if($youtube):?><div class="cbw-youtube-player"><iframe src="<?php echo esc_url($youtube);?>" title="<?php echo esc_attr('Video YouTube – '.get_the_title());?>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><?php endif;?>
 </div>
-<?php if($images||$videos):?><section class="cbw-carousel" aria-label="Galleria carosello"><div class="cbw-track" tabindex="0" aria-label="Scorri i contenuti del progetto">
-<?php foreach($images as $i=>$image):?><div class="cbw-card"><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"></div><?php endforeach;?>
+<?php if($images):?><section class="cbw-carousel cbw-carousel-posts" aria-label="Carosello post"><div class="cbw-track" tabindex="0" aria-label="Scorri le immagini del progetto">
+<?php foreach($images as $i=>$image):?><div class="cbw-card cbw-post-card"><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"></div><?php endforeach;?>
+</div><button class="cbw-arrow cbw-prev" type="button" aria-label="Post precedente">←</button><button class="cbw-arrow cbw-next" type="button" aria-label="Post successivo">→</button></section><?php endif;?>
+<?php if($videos):?><section class="cbw-carousel cbw-carousel-reels" aria-label="Carosello reel"><div class="cbw-track" tabindex="0" aria-label="Scorri i reel del progetto">
 <?php foreach($videos as $v):?><div class="cbw-card"><video muted loop playsinline webkit-playsinline preload="none" data-src="<?php echo esc_url($v); ?>" tabindex="0" role="button" aria-label="Attiva audio clip" aria-pressed="false"></video><button class="cbw-play" type="button" hidden aria-label="Riproduci clip">▶</button></div><?php endforeach;?>
 </div><button class="cbw-arrow cbw-prev" type="button" aria-label="Clip precedente">←</button><button class="cbw-arrow cbw-next" type="button" aria-label="Clip successiva">→</button></section><?php endif;?>
 </article>
