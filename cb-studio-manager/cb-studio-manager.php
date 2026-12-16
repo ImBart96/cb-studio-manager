@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.3.3
+ * Version: 1.3.4
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.3.3');
+define('CBSM_VERSION','1.3.4');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -61,7 +61,7 @@ add_filter('render_block_core/video',function($html,$block){
  $tag->set_attribute('src',$src);
  foreach(['autoplay','muted','loop','playsinline','webkit-playsinline'] as $attr)$tag->set_attribute($attr,true);
  $tag->set_attribute('preload','auto');
- $tag->remove_attribute('data-wp-init');$tag->remove_attribute('data-wp-interactive');
+ $tag->remove_attribute('data-wp-init');$tag->remove_attribute('data-wp-interactive');$tag->remove_attribute('controls');$tag->remove_attribute('loading');
  if($p[0]['poster'])$tag->set_attribute('poster',$p[0]['poster']);
  return $tag->get_updated_html();
 },10,2);
