@@ -1,0 +1,17 @@
+name: Validate draft plugin
+on:
+  push:
+    branches: ['draft/**']
+    paths: ['cb-studio-manager/**', '.github/workflows/validate-draft.yml']
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint PHP and JavaScript
+        run: |
+          set -eu
+          find cb-studio-manager -name '*.php' -print0 | xargs -0 -n1 php -l
+          find cb-studio-manager -name '*.js' -print0 | xargs -0 -n1 node --check

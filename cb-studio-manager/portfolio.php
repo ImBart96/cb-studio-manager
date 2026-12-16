@@ -22,3 +22,24 @@ function cbsm_project_poster($id,$video){
  }
  return '';
 }
+
+/* Shared project header: the portfolio's configured video, or the cover/gallery image. */
+function cbsm_project_hero_media($id){
+ $url=static function($key)use($id){return esc_url_raw(get_post_meta($id,$key,true),['http','https']);};
+ $home=$url('cb_home_video');$mobile=$url('cb_home_video_mobile');$full=$url('cb_full_video');
+ $video=$home?:($full?:$mobile);
+ $poster=$url('cb_home_poster')?:($url('cb_cover_url')?:cbsm_project_poster($id,$video));
+ return ['video'=>$video,'mobile_video'=>$mobile,'poster'=>$poster];
+}
+/* Whitelist YouTube URL formats; never render arbitrary supplied iframe URLs. */
+function cbsm_youtube_embed($link){
+ if(!$link)return '';
+ $parts=wp_parse_url($link);if(!is_array($parts))return '';
+ $host=strtolower($parts['host']??'');$path=trim($parts['path']??'','/');$parts_path=explode('/',$path);$id='';
+ if($host==='youtu.be')$id=$parts_path[0]??'';
+ elseif(in_array($host,['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'],true)){
+  if($path==='watch'){parse_str($parts['query']??'',$args);$id=is_string($args['v']??null)?$args['v']:'';}
+  elseif(in_array($parts_path[0]??'',['embed','shorts','live'],true))$id=$parts_path[1]??'';
+ }
+ return preg_match('/^[A-Za-z0-9_-]{11}$/',$id)?'https://www.youtube-nocookie.com/embed/'.$id:'';
+}

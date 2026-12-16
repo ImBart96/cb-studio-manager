@@ -7,8 +7,8 @@ $meta=function($key)use($id){return (string)get_post_meta($id,$key,true);};
 $url=function($key)use($meta){return esc_url($meta($key),['http','https']);};
 $list=function($key)use($meta){return array_values(array_filter(array_map(function($v){return esc_url(trim($v),['http','https']);},preg_split('/\r\n|\r|\n/',$meta($key)))));};
 $gallery=$list('cb_gallery_urls');$images=$list('cb_carousel_image_urls');$videos=$list('cb_carousel_video_urls');
-$video=$url('cb_home_video');$mobile=$url('cb_home_video_mobile');$full=$url('cb_full_video')?:$video;
-$poster=cbsm_project_poster($id,$video)?:$url('cb_cover_url')?:($gallery[0]??($images[0]??''));
+$media=cbsm_project_hero_media($id);$video=$media['video'];$mobile=$media['mobile_video'];$full=$url('cb_full_video')?:$url('cb_home_video');
+$poster=$media['poster']?:($gallery[0]??($images[0]??''));$youtube=cbsm_youtube_embed($url('cb_youtube'));
 $logo=$s['work_logo']?:'https://framerusercontent.com/images/lK6Lq7SjQCqrOKHWAwsCHXGFmJQ.png?scale-down-to=1024';
 $accent=sanitize_hex_color($meta('cb_accent'))?:$s['accent'];
 $details=['Client'=>$meta('cb_client'),'Director'=>$meta('cb_director'),'Artist'=>$meta('cb_artist'),'Year'=>$meta('cb_date_label')?:$meta('cb_year'),'Category'=>$meta('cb_category'),'Role'=>$meta('cb_role')];
@@ -34,8 +34,8 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 </div><div class="cb-menu-socials"><?php $social=array_filter(['INSTAGRAM'=>$s['instagram'],'LINKEDIN'=>$s['linkedin'],'YOUTUBE'=>$s['youtube']]);if($social):?><div class="cb-menu-heading">SOCIALS</div><?php foreach($social as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;endif;?></div></div></div></nav><?php endif;?>
 <main class="cbw-main">
 <section class="cbw-hero" aria-label="<?php echo esc_attr(get_the_title()); ?>">
-<?php if($poster&&!$video):?><img class="cbw-hero-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high"><?php endif;?>
-<?php if($video):?><video class="cbw-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?> aria-hidden="true"><source src="<?php echo esc_url(wp_is_mobile()&&$mobile?$mobile:$video); ?>"></video><?php endif;?>
+<?php if($poster):?><img class="cbw-hero-poster" src="<?php echo esc_url($poster); ?>" alt="" fetchpriority="high"><?php endif;?>
+<?php if($video):?><video class="cbw-hero-video" src="<?php echo esc_url(wp_is_mobile()&&$mobile?$mobile:$video);?>" autoplay muted loop playsinline webkit-playsinline preload="auto" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?> aria-hidden="true"></video><?php endif;?>
 <div class="cbw-hero-shade"></div><a class="cbw-back" href="<?php echo esc_url(home_url('/')); ?>">BACK</a>
 </section>
 <article class="cbw-sheet">
@@ -46,7 +46,7 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <?php if($has_extra):?><div class="cbw-content"><?php echo wp_kses_post(wpautop($extra)); ?></div><?php endif;?>
 <?php if($meta('cb_video_enabled')==='1'&&$full):?><div class="cbw-full"><video controls playsinline preload="none" src="<?php echo esc_url($full); ?>" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?>></video></div><?php endif;?>
 <?php if($gallery):?><div class="cbw-gallery"><?php foreach($gallery as $i=>$image):?><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"><?php endforeach;?></div><?php endif;?>
-<?php if($url('cb_youtube')):?><a class="cbw-youtube" href="<?php echo $url('cb_youtube'); ?>" target="_blank" rel="noopener noreferrer">WATCH ON YOUTUBE ↗</a><?php endif;?>
+<?php if($youtube):?><div class="cbw-youtube-player"><iframe src="<?php echo esc_url($youtube);?>" title="<?php echo esc_attr('Video YouTube – '.get_the_title());?>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><?php endif;?>
 </div>
 <?php if($images||$videos):?><section class="cbw-carousel" aria-label="Galleria carosello"><div class="cbw-track" tabindex="0" aria-label="Scorri i contenuti del progetto">
 <?php foreach($images as $i=>$image):?><div class="cbw-card"><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"></div><?php endforeach;?>
