@@ -17,7 +17,7 @@ $logo=$s['work_logo']?:'https://framerusercontent.com/images/lK6Lq7SjQCqrOKHWAws
 $accent=sanitize_hex_color($meta('cb_accent'))?:$s['accent'];
 $details=['Client'=>$meta('cb_client'),'Director'=>$meta('cb_director'),'Artist'=>$meta('cb_artist'),'Year'=>$meta('cb_date_label')?:$meta('cb_year'),'Category'=>$meta('cb_category'),'Role'=>$meta('cb_role')];
 $terms=get_the_terms($id,'cb_portfolio_category');if(!$details['Category']&&is_array($terms))$details['Category']=implode(', ',wp_list_pluck($terms,'name'));
-$projects=cbsm_menu_projects();$prev=$next=null;$index=array_search($id,array_column($projects,'id'),true);
+$projects=cbsm_menu_projects();$menu_projects=cbsm_navigation_projects(true,$projects);$prev=$next=null;$index=array_search($id,array_column($projects,'id'),true);
 if($index!==false){$prev=$projects[$index-1]??null;$next=$projects[$index+1]??null;}
 $extra=$meta('cb_extra_content');$has_extra=trim(wp_strip_all_tags($extra))!==''||preg_match('/<(img|video|iframe|audio|figure)\b/i',$extra);
 $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
@@ -34,7 +34,8 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <div class="cb-menu-grid"><div class="cb-menu-pages"><div class="cb-menu-heading">PAGES</div>
 <?php foreach(['HOME'=>home_url('/'),'WORKS'=>get_post_type_archive_link('cb_project'),'CONTACT ME'=>$s['contact_url']?:home_url('/contact/')] as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;?>
 </div><div class="cb-menu-right"><div class="cb-menu-projects"><div class="cb-menu-heading">PROJECTS</div>
-<?php foreach($projects as $p):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($p['url']); ?>" <?php if($p['id']===$id)echo 'aria-current="page"'; ?>><?php echo esc_html($p['title']); ?></a></div><?php endforeach;?>
+<?php foreach($menu_projects as $p):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($p['url']); ?>" <?php if($p['id']===$id)echo 'aria-current="page"'; ?>><?php echo esc_html($p['title']); ?></a></div><?php endforeach;?>
+<div class="cb-menu-link-row cb-menu-all-works"><a href="<?php echo esc_url(get_post_type_archive_link('cb_project')?:home_url('/works/')); ?>">VIEW ALL WORKS →</a></div>
 </div><div class="cb-menu-socials"><?php $social=array_filter(['INSTAGRAM'=>$s['instagram'],'LINKEDIN'=>$s['linkedin'],'YOUTUBE'=>$s['youtube']]);if($social):?><div class="cb-menu-heading">SOCIALS</div><?php foreach($social as $name=>$link):?><div class="cb-menu-link-row"><a href="<?php echo esc_url($link); ?>"><?php echo esc_html($name); ?></a></div><?php endforeach;endif;?></div></div></div></nav><?php endif;?>
 <main class="cbw-main">
 <section class="cbw-hero" aria-label="<?php echo esc_attr(get_the_title()); ?>">
