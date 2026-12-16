@@ -23,8 +23,12 @@ body.cbsm-home .wp-site-blocks,body.cbsm-home .wp-block-post-content{margin:0!im
 .cb-home .cb-project,.cb-home .cb-title a,.cb-home .cb-title a::after{touch-action:none}
 .cb-home .cb-video video,.cb-home .cb-slide video{pointer-events:none}
 
-/* Native vertical movement on touch screens, including pull to refresh. */
-@media (pointer:coarse){html:has(body.cbsm-home:not(.cbw-live)),body.cbsm-home:not(.cbw-live){overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-x:none;overscroll-behavior-y:auto}body.cbsm-home:not(.cbw-live){min-height:calc(100dvh + 1px);background:var(--cb-black)}body.cbsm-home:not(.cbw-live) .cb-home,body.cbsm-home:not(.cbw-live) .cb-project,body.cbsm-home:not(.cbw-live) .cb-title a,body.cbsm-home:not(.cbw-live) .cb-title a::after{touch-action:pan-y}}
+/* Keep the mobile homepage anchored; gestures are interpreted by the slider on release. */
+@media (pointer:coarse){
+ html:has(body.cbsm-home:not(.cbw-live)),body.cbsm-home:not(.cbw-live){height:100%;overflow:hidden!important;overscroll-behavior:none}
+ body.cbsm-home:not(.cbw-live) .cb-home,body.cbsm-home:not(.cbw-live) .cb-project,body.cbsm-home:not(.cbw-live) .cb-title a{touch-action:none;overscroll-behavior:none}
+ body.cbsm-home:not(.cbw-live) .wp-site-blocks,body.cbsm-home:not(.cbw-live) .wp-block-post-content{overflow:hidden!important;overscroll-behavior:none}
+}
 
 /* On touch the document gesture handler covers the project: no invisible fixed hit target over the UI. */
 @media (pointer:coarse){.cb-home .cb-title a::after{display:none;pointer-events:none}.cb-menu-trigger{touch-action:manipulation;pointer-events:auto}}
