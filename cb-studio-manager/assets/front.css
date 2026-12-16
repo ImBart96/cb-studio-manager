@@ -17,7 +17,7 @@ body.cbsm-home .wp-site-blocks,body.cbsm-home .wp-block-post-content{margin:0!im
 @media(prefers-reduced-motion:reduce){.cb-menu-panel,.cb-menu-backdrop,.cb-menu-trigger::before{transition:none}.cb-menu-open .cb-menu-reveal{animation:none;opacity:1;transform:none}}
 
 /* Native poster plus independent image fallback (including autoplay refusal). */
-.cb-home>.cb-slide{z-index:1}.cb-slide .cb-video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}.cb-slide video{position:relative;z-index:1}.cb-slide:has(.cb-video-poster) video{opacity:0}.cb-slide.cb-video-playing video{opacity:1}
+.cb-home>.cb-slide{z-index:1}.cb-slide .cb-video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}.cb-slide video{position:relative;z-index:1}.cb-slide:has(.cb-video-poster) video{opacity:1}.cb-slide .cb-video-poster{z-index:2}.cb-slide.cb-video-playing .cb-video-poster{visibility:hidden}.cb-slide.cb-video-playing video{opacity:1}
 
 /* Mobile project gestures must reach the slider, not native video controls or browser panning. */
 .cb-home .cb-project,.cb-home .cb-title a,.cb-home .cb-title a::after{touch-action:none}
