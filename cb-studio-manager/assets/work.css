@@ -57,3 +57,7 @@ body.cbsm-responsive .cbw-details>div{min-width:0;overflow-wrap:anywhere}
 .cbw-carousel-reels .cbw-track{gap:var(--work-reel-gap,28px)}
 .cbw-carousel .cbw-track{scroll-padding-inline:var(--cb-margin-desktop)}.cbw-carousel .cbw-card{scroll-margin-left:0}
 @media(max-width:809.98px){.cbw-carousel .cbw-track{scroll-padding-inline:var(--cb-margin-mobile)}.cbw-carousel-reels .cbw-track{gap:clamp(0px,calc(var(--work-reel-gap,28px)*.6),40px)}}
+
+/* The single-project menu has no contact-button offset. */
+body.cbsm-responsive.cbsm-work .cb-menu-panel{width:min(max(var(--cb-menu-width),34vw),560px,calc(100vw - var(--cb-margin-desktop)*2))}
+@media(max-width:809.98px){body.cbsm-responsive.cbsm-work .cb-menu-panel{width:min(440px,calc(100vw - var(--cb-margin-mobile)*2))}}

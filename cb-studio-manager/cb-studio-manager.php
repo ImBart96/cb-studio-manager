@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.1
+ * Version: 1.4.2
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.1');
+define('CBSM_VERSION','1.4.2');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -47,7 +47,7 @@ add_action('wp_enqueue_scripts',function(){
  wp_enqueue_script('cbsm-front',plugins_url('assets/front.js',__FILE__),['cbsm-transition'],CBSM_VERSION,true);
  $projects=cbsm_home_projects();
  $preview=isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview');
- $config=['version'=>CBSM_VERSION,'settings'=>$s,'projects'=>$projects,'menu_projects'=>cbsm_menu_projects(),'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
+ $config=['version'=>CBSM_VERSION,'settings'=>$s,'projects'=>$projects,'menu_projects'=>cbsm_navigation_projects(false),'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
  unset($config['settings']['github_repo'],$config['settings']['github_auto_update'],$config['settings']['favicon_id']);
  wp_add_inline_script('cbsm-front','window.CBSM_CONFIG='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 });
@@ -82,6 +82,13 @@ function cbsm_menu_projects(){
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>'publish','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
  $out=[];foreach($posts as $p){if(!empty($p->post_password))continue;$order=get_post_meta($p->ID,'cb_menu_order',true);if($order==='')$order=get_post_meta($p->ID,'cb_slider_order',true);$media=cbsm_project_hero_media($p->ID);$out[]=['id'=>$p->ID,'title'=>get_the_title($p->ID),'url'=>get_permalink($p->ID),'video'=>$media['video'],'mobile_video'=>$media['mobile_video'],'poster'=>$media['poster'],'year'=>get_post_meta($p->ID,'cb_year',true),'order'=>$order===''?PHP_INT_MAX:(int)$order];}
  usort($out,function($a,$b){return ($a['order']<=>$b['order'])?:($a['id']<=>$b['id']);});return $out;
+}
+
+/* Menu visibility never changes slider membership or previous/next navigation. */
+function cbsm_navigation_projects($limit=true,$projects=null){
+ $projects=$projects===null?cbsm_menu_projects():$projects;
+ $list=array_values(array_filter($projects,static function($p){return get_post_meta($p['id'],'cb_show_menu',true)!=='0';}));
+ return $limit?array_slice($list,0,max(0,min(30,(int)cbsm_get()['menu_project_limit']))):$list;
 }
 
 /* The shared project template is scoped to the portfolio post type. */

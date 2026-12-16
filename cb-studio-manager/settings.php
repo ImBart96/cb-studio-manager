@@ -23,7 +23,7 @@ function cbsm_schema(){return [
  'cursor_enabled'=>['Cursore personalizzato','checkbox',1], 'cursor_size'=>['Diametro (px)','range',10,3,40,1], 'cursor_color'=>['Colore cursore','color','#ffffff'], 'cursor_label'=>['Etichetta','text','VIEW WORK'], 'cursor_label_size'=>['Dimensione etichetta (px)','range',12,8,24,1], 'cursor_smooth'=>['Velocità inseguimento etichetta (%)','range',8,2,100,1], 'cursor_x'=>['Distanza orizzontale (px)','range',20,0,80,1], 'cursor_y'=>['Distanza verticale (px)','range',18,0,80,1],
  ]],
  'menu'=>['Navigazione',[
- 'menu_enabled'=>['Menu personalizzato','checkbox',1], 'menu_label'=>['Testo pulsante','text','MENU'], 'close_label'=>['Testo chiusura','text','CLOSE'], 'menu_bg'=>['Sfondo pannello','color','#e8e8e8'], 'menu_text'=>['Testo pannello','color','#171717'], 'menu_width'=>['Larghezza desktop (px)','range',428,260,650,1], 'menu_radius'=>['Raggio pannello (px)','range',7,0,40,1], 'menu_ms'=>['Durata animazione (ms)','range',350,0,1000,10], 'menu_dim'=>['Oscuramento sfondo (%)','range',25,0,80,1], 'menu_pages_size'=>['Pages: dimensione testo desktop (px)','range',18,12,32,1],
+ 'menu_enabled'=>['Menu personalizzato','checkbox',1], 'menu_project_limit'=>['Numero massimo di progetti visibili (0 = nessuno)','range',6,0,30,1], 'menu_label'=>['Testo pulsante','text','MENU'], 'close_label'=>['Testo chiusura','text','CLOSE'], 'menu_bg'=>['Sfondo pannello','color','#e8e8e8'], 'menu_text'=>['Testo pannello','color','#171717'], 'menu_width'=>['Larghezza desktop (px)','range',428,260,650,1], 'menu_radius'=>['Raggio pannello (px)','range',7,0,40,1], 'menu_ms'=>['Durata animazione (ms)','range',350,0,1000,10], 'menu_dim'=>['Oscuramento sfondo (%)','range',25,0,80,1], 'menu_pages_size'=>['Pages: dimensione testo desktop (px)','range',18,12,32,1],
  'menu_pages_size_mobile'=>['Pages: dimensione testo smartphone (px)','range',18,12,32,1],
  'menu_pages_line'=>['Pages: altezza riga desktop (px)','range',22,14,48,1],
  'menu_pages_line_mobile'=>['Pages: altezza riga smartphone (px)','range',24,14,48,1],
@@ -148,7 +148,7 @@ $primary=[
  'slider'=>['slider_enabled','scale','slide_radius','swipe_ms','preload','indicator_label'],
  'grain'=>['grain_enabled','grain_opacity','grain_size'],
  'cursor'=>['cursor_enabled','cursor_size','cursor_label','cursor_smooth'],
- 'menu'=>['menu_enabled','menu_label','close_label','menu_bg','menu_text','menu_projects_size','menu_projects_line','menu_ms','instagram','linkedin','youtube'],
+ 'menu'=>['menu_enabled','menu_project_limit','menu_label','close_label','menu_bg','menu_text','menu_projects_size','menu_projects_line','menu_ms','instagram','linkedin','youtube'],
  'work'=>['work_logo','work_bg','work_text','work_hero','work_width','work_title','work_body','work_gap'],
  'work_carousel'=>['work_post_height','work_post_gap','work_post_radius','work_card','work_reel_gap','work_card_radius'],
  'work_footer'=>array_keys(cbsm_schema()['work_footer'][1]),
