@@ -1,0 +1,26 @@
+/* Legal documents use the same light canvas and navigation as Works.
+   Do not restyle the consent banner or replace the Complianz controls. */
+.cbl-main{max-width:1460px}
+.cbl-main .cbl-intro{margin-bottom:clamp(30px,4vw,60px)}
+.cbl-links{position:sticky;top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0;font:400 14px/1.45 var(--cb-font)}
+.cbl-links a{color:inherit;text-decoration:none}
+.cbl-links a[aria-current="page"]{font-weight:650}
+.cbl-links a:hover,.cbl-links a:focus-visible{color:var(--cb-menu-accent,#a74c12)}
+.cbl-links .cbl-preferences{margin-top:5px;text-decoration:underline;text-underline-offset:3px}
+.cbl-document{min-width:0;max-width:800px;font:400 clamp(15px,1.15vw,17px)/1.65 var(--cb-font);overflow-wrap:anywhere;color:#171717}
+.cbl-document #cmplz-document{width:100%;max-width:none;margin:0;padding:0;font:inherit;color:inherit}
+.cbl-document :is(p,li),.cbl-document #cmplz-document :is(p,li){font:inherit}
+.cbl-document p,.cbl-document #cmplz-document p{margin:0 0 1.15em}
+.cbl-document h2,.cbl-document #cmplz-document h2{margin:clamp(25px,3vw,42px) 0 12px;font:600 clamp(21px,2vw,29px)/1.2 var(--cb-font);letter-spacing:-.025em;color:#171717}
+.cbl-document h3,.cbl-document #cmplz-document h3{margin:22px 0 10px;font:600 clamp(16px,1.4vw,20px)/1.35 var(--cb-font);letter-spacing:-.015em;color:#171717}
+.cbl-document a,.cbl-document #cmplz-document a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cbl-document a:hover,.cbl-document a:focus-visible{color:var(--cb-menu-accent,#a74c12)}
+.cbl-document #cmplz-document details{border-radius:var(--cb-button-radius,5px);box-shadow:none;max-width:100%}
+.cbl-document #cmplz-document summary{font-family:var(--cb-font);cursor:pointer}
+.cbl-document #cmplz-document summary h3{margin:0}
+.cbl-document #cmplz-document #cmplz-manage-consent-container{scroll-margin-top:24px}
+.cbl-document #cmplz-document button,.cbl-document #cmplz-document input{font-family:var(--cb-font)}
+.cbl-document :is(a,button,input,summary):focus-visible{outline:2px solid var(--cb-menu-accent,#a74c12);outline-offset:3px}
+.cbl-skip{position:fixed;top:4px;left:8px;z-index:1100;padding:8px 14px;background:#fff;color:#171717;transform:translateY(-150%)}
+.cbl-skip:focus{transform:translateY(0)}
+@media(max-width:809.98px){.cbl-links{position:static;flex-direction:row;flex-wrap:wrap;gap:8px 18px;margin-bottom:32px}.cbl-links .cbl-preferences{margin-top:0}.cbl-document{max-width:none}}
