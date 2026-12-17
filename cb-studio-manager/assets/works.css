@@ -46,3 +46,11 @@ body.cbsm-works .cbw-footer{background:#fff;color:#161616}
 }
 @media(max-width:520px){.cb-works-grid{grid-template-columns:1fr}.cb-works-caption h2{font-size:15px}.cb-works-caption span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.cb-works-media video{transition:none}}
+
+/* Explicit contrast on the white Works archive, independent of compositing. */
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger span{color:#171717;mix-blend-mode:normal;transition:color 180ms ease}
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:hover span,body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:focus-visible span{color:#fff}
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:focus-visible::before{transform:translateX(0)}
+body.cbsm-works.cb-menu-open .cb-menu-trigger span{color:var(--cb-menu-text);mix-blend-mode:normal}
+body.cbsm-works.cb-menu-open .cb-menu-trigger:hover span{color:var(--cb-menu-accent)}
+@media(prefers-reduced-motion:reduce){body.cbsm-works .cb-menu-trigger span{transition:none!important}}
