@@ -8,6 +8,8 @@ $messages=['sent'=>'Thank you! Your enquiry has been submitted.','error'=>'We co
 $result=isset($_GET['cbsm_contact_result'])&&is_string($_GET['cbsm_contact_result'])?sanitize_key(wp_unslash($_GET['cbsm_contact_result'])):'';
 $preview=get_post_status($id)!=='publish'||(isset($_GET['cbsm_preview'])&&is_string($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview'));
 $turnstile=!empty($s['contact_turnstile_enabled']);$ready=cbsm_turnstile_ready($s);
+$external_id=absint($s['contact_form_id']);$external_html='';
+if($external_id&&shortcode_exists('fluentform'))$external_html=do_shortcode('[fluentform id="'.$external_id.'"]');
 ?><!doctype html><html <?php language_attributes(); ?>>
 <head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
 <body <?php body_class('cbsm-work cbsm-contact'); ?> style="<?php echo esc_attr(cbsm_work_vars($s).cbsm_contact_vars($s)); ?>"><?php wp_body_open(); ?>
@@ -37,6 +39,10 @@ $turnstile=!empty($s['contact_turnstile_enabled']);$ready=cbsm_turnstile_ready($
 <?php $social=array_filter(['Instagram'=>$s['instagram'],'YouTube'=>$s['youtube'],'LinkedIn'=>$s['linkedin']]);if($social):?><div><dt>SOCIALS</dt><dd><?php foreach($social as $name=>$url):?><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($name); ?></a><?php endforeach;?></dd></div><?php endif;?>
 </dl></aside>
 <div class="cbc-formarea" id="contact-form"><p class="cbc-intro"><?php echo esc_html($s['contact_intro']); ?></p><h1><?php echo esc_html($s['contact_heading']); ?></h1>
+<?php if($external_id):?>
+<?php if($external_html!==''):?><div class="cbc-external-form" <?php if($preview)echo 'inert';?>><?php echo $external_html; // Trusted output of the registered Fluent Forms shortcode. ?></div><?php if($preview):?><p class="cbc-preview-note">Form inactive in preview.</p><?php endif;?>
+<?php else:?><p class="cbc-result" role="status">The contact form is temporarily unavailable. Please email me directly.</p><?php endif;?>
+<?php else:?>
 <?php if(isset($messages[$result])):?><p class="cbc-result" role="status"><?php echo esc_html($messages[$result]); ?></p><?php endif;?>
 <form class="cbc-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 <input type="hidden" name="action" value="cbsm_contact_send"><?php wp_nonce_field('cbsm_contact_send','cbsm_contact_nonce',false); ?>
@@ -49,6 +55,6 @@ $turnstile=!empty($s['contact_turnstile_enabled']);$ready=cbsm_turnstile_ready($
 <?php if($turnstile&&!$preview):if($ready):?><div class="cf-turnstile" data-sitekey="<?php echo esc_attr($s['contact_turnstile_sitekey']); ?>" data-action="contact" data-theme="auto" data-size="flexible" data-appearance="interaction-only"></div><?php else:?><p class="cbc-result" role="status">The contact form is temporarily unavailable. Please email me directly.</p><?php endif;endif;?>
 <button type="submit" <?php disabled($preview||($turnstile&&!$ready)); ?>>SEND</button>
 <?php if($preview):?><p class="cbc-preview-note">Form inactive in preview.</p><?php endif;?>
-</form></div></div></article></main>
+</form><?php endif;?></div></div></article></main>
 <footer class="cbw-footer"><a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html($s['domain_label']); ?></a><span><?php echo esc_html($s['copyright']); ?></span></footer>
 <?php wp_footer(); ?></body></html>
