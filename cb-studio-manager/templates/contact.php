@@ -4,12 +4,13 @@ if(!have_posts())return;the_post();$id=get_the_ID();$s=cbsm_get();
 $logo=$s['work_logo']?:'https://framerusercontent.com/images/lK6Lq7SjQCqrOKHWAwsCHXGFmJQ.png?scale-down-to=1024';
 $menu_projects=cbsm_navigation_projects();$poster=wp_get_attachment_image_url(absint($s['contact_image_id']),'full');$video=esc_url($s['contact_video_url'],['http','https']);
 $phone=preg_replace('/[^+0-9]/','',$s['contact_phone']);$email=sanitize_email($s['contact_email']);$privacy=get_privacy_policy_url();
-$messages=['sent'=>'Thank you! Your enquiry has been submitted.','error'=>'We could not submit your message. Please email me directly.','expired'=>'The form expired. Please reload and try again.','invalid'=>'Please complete all fields correctly.','limit'=>'Too many attempts. Please try again later.'];
+$messages=['sent'=>'Thank you! Your enquiry has been submitted.','error'=>'We could not submit your message. Please email me directly.','expired'=>'The form expired. Please reload and try again.','invalid'=>'Please complete all fields correctly.','limit'=>'Too many attempts. Please try again later.','turnstile'=>'Security verification failed. Please try again.'];
 $result=isset($_GET['cbsm_contact_result'])&&is_string($_GET['cbsm_contact_result'])?sanitize_key(wp_unslash($_GET['cbsm_contact_result'])):'';
-$preview=get_post_status($id)!=='publish';
+$preview=get_post_status($id)!=='publish'||(isset($_GET['cbsm_preview'])&&is_string($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview'));
+$turnstile=!empty($s['contact_turnstile_enabled']);$ready=cbsm_turnstile_ready($s);
 ?><!doctype html><html <?php language_attributes(); ?>>
 <head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
-<body <?php body_class('cbsm-work cbsm-contact'); ?> style="<?php echo esc_attr(cbsm_work_vars($s)); ?>"><?php wp_body_open(); ?>
+<body <?php body_class('cbsm-work cbsm-contact'); ?> style="<?php echo esc_attr(cbsm_work_vars($s).cbsm_contact_vars($s)); ?>"><?php wp_body_open(); ?>
 <header class="cbw-header">
 <a class="cbw-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Homepage"><img src="<?php echo esc_url($logo); ?>" alt="Christian Bartolone"></a>
 <a class="cbc-contact-button" href="#contact-form"><?php echo esc_html($s['contact_label']); ?></a>
@@ -45,8 +46,9 @@ $preview=get_post_status($id)!=='publish';
 <label>PROJECT SCOPE<select name="scope"><?php foreach(cbsm_contact_scopes() as $scope):?><option value="<?php echo esc_attr($scope); ?>"><?php echo esc_html($scope); ?></option><?php endforeach;?></select></label>
 <label>MESSAGE<textarea name="message" rows="5" required maxlength="5000" placeholder="Tell me about your project, timeline and approximate budget."></textarea></label>
 <label class="cbc-consent"><input name="consent" type="checkbox" value="1" required><span>I agree to being contacted about my enquiry.<?php if($privacy):?> <a href="<?php echo esc_url($privacy); ?>">Privacy policy</a>.<?php endif;?></span></label>
-<button type="submit" <?php disabled($preview); ?>>SEND</button>
-<?php if($preview):?><p class="cbc-preview-note">Form inactive in draft preview.</p><?php endif;?>
+<?php if($turnstile&&!$preview):if($ready):?><div class="cf-turnstile" data-sitekey="<?php echo esc_attr($s['contact_turnstile_sitekey']); ?>" data-action="contact" data-theme="auto" data-size="flexible" data-appearance="interaction-only"></div><?php else:?><p class="cbc-result" role="status">The contact form is temporarily unavailable. Please email me directly.</p><?php endif;endif;?>
+<button type="submit" <?php disabled($preview||($turnstile&&!$ready)); ?>>SEND</button>
+<?php if($preview):?><p class="cbc-preview-note">Form inactive in preview.</p><?php endif;?>
 </form></div></div></article></main>
 <footer class="cbw-footer"><a href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html($s['domain_label']); ?></a><span><?php echo esc_html($s['copyright']); ?></span></footer>
 <?php wp_footer(); ?></body></html>
