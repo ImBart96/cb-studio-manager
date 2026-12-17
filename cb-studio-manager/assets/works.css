@@ -46,3 +46,24 @@ body.cbsm-works .cbw-footer{background:#fff;color:#161616}
 }
 @media(max-width:520px){.cb-works-grid{grid-template-columns:1fr}.cb-works-caption h2{font-size:15px}.cb-works-caption span{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.cb-works-media video{transition:none}}
+
+/* Explicit contrast on the white Works archive, independent of compositing. */
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger span{color:#171717;mix-blend-mode:normal;transition:color 180ms ease}
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:hover span,body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:focus-visible span{color:#fff}
+body.cbsm-works:not(.cb-menu-open) .cb-menu-trigger:focus-visible::before{transform:translateX(0)}
+body.cbsm-works.cb-menu-open .cb-menu-trigger span{color:var(--cb-menu-text);mix-blend-mode:normal}
+body.cbsm-works.cb-menu-open .cb-menu-trigger:hover span{color:var(--cb-menu-accent)}
+@media(prefers-reduced-motion:reduce){body.cbsm-works .cb-menu-trigger span{transition:none!important}}
+
+/* Configurable desktop maxima, fluid at smaller viewport widths. */
+.cb-works-intro h1{font-size:clamp(26px,calc(var(--works-heading-size,60px)*.55 + 1.6vw),var(--works-heading-size,60px))}
+.cb-works-grid{--works-column-gap:min(var(--works-card-gap,30px),max(10px,2.1vw));max-width:calc(var(--works-card-width,720px)*2 + var(--works-column-gap));column-gap:var(--works-column-gap);row-gap:min(var(--works-row-gap,82px),max(12px,calc(var(--works-row-gap,82px)*.46 + 2.8vw)))}
+.cb-works-filters{gap:min(var(--works-filter-gap,29px),max(4px,calc(var(--works-filter-gap,29px)*.6 + 1vw)))}
+.cb-works-filter{font-size:clamp(10px,calc(var(--works-filter-size,15px)*.65 + .45vw),var(--works-filter-size,15px))}
+.cb-works-caption h2{font-size:clamp(12px,calc(var(--works-project-size,19px)*.65 + .5vw),var(--works-project-size,19px))}
+.cb-works-caption span{font-size:clamp(10px,calc(var(--works-category-size,15px)*.65 + .45vw),var(--works-category-size,15px))}
+@media(max-width:809.98px){
+ .cb-works-grid{max-width:none;row-gap:min(var(--works-row-gap,82px),max(12px,calc(var(--works-row-gap,82px)*.55)))}
+ .cb-works-intro h1{font-size:clamp(24px,calc(var(--works-heading-size,60px)*.5 + 2vw),var(--works-heading-size,60px))}
+ .cb-works-filters{gap:min(16px,var(--works-filter-gap,29px)) min(32px,var(--works-filter-gap,29px))}
+}
