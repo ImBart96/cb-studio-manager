@@ -2,20 +2,27 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.8
+ * Version: 1.4.9
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.8');
+define('CBSM_VERSION','1.4.9');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
 require_once __DIR__.'/portfolio-admin.php';
 require_once __DIR__.'/updates.php';
 require_once __DIR__.'/contact.php';
+/* This inline script contains only portfolio configuration and ordinary navigation URLs.
+ * Complianz must not mistake the YouTube social-link URL inside this JSON for an embed.
+ * The actual player iframes and all third-party script rules remain under Complianz control. */
+add_filter('cmplz_whitelisted_script_tags',function($tags){
+ $tags[]='window.CBSM_CONFIG=';
+ return $tags;
+},9999);
 function cbsm_enabled(){return (bool) cbsm_get()['enabled'];}
 add_filter('body_class',function($classes){if(cbsm_enabled()){$classes[]='cbsm-enabled';if(!empty(cbsm_get()['responsive_auto']))$classes[]='cbsm-responsive';}return $classes;});
 add_filter('get_site_icon_url',function($url,$size,$blog_id){if(is_multisite()&&$blog_id&&get_current_blog_id()!==(int)$blog_id)return $url;$id=absint(cbsm_get()['favicon_id']);if(!$id||!wp_attachment_is_image($id))return $url;$icon=wp_get_attachment_image_url($id,$size>=512?'full':[(int)$size,(int)$size]);return $icon?:$url;},10,3);
