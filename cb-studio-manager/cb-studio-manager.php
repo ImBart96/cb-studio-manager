@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.7
+ * Version: 1.4.8
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.7');
+define('CBSM_VERSION','1.4.8');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -31,6 +31,11 @@ add_action('wp_enqueue_scripts',function(){
  wp_enqueue_style('cbsm-front',plugins_url('assets/front.css',__FILE__),[],CBSM_VERSION);
  wp_add_inline_style('cbsm-front',cbsm_css_vars($s));
  wp_enqueue_script('cbsm-menu-fit',plugins_url('assets/menu-fit.js',__FILE__),[],CBSM_VERSION,true);
+ // Link only to published legal documents, respecting subdirectory installations.
+ $cookie_page=get_page_by_path('cookie-policy');
+ $cookie_url=$cookie_page&&$cookie_page->post_status==='publish'?get_permalink($cookie_page):'';
+ $privacy_url=get_privacy_policy_url();
+ wp_add_inline_script('cbsm-menu-fit','window.CBSM_LEGAL='.wp_json_encode(['cookie'=>$cookie_url,'privacy'=>$privacy_url],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
  wp_enqueue_script('cbsm-logo',plugins_url('assets/logo.js',__FILE__),[],CBSM_VERSION,true);
  wp_add_inline_script('cbsm-logo','window.CBSM_HOME_URL='.wp_json_encode(home_url('/'),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
  $cursor=array_intersect_key($s,array_flip(['cursor_enabled','cursor_size','cursor_color','cursor_label','cursor_label_size','cursor_x','cursor_y','cursor_smooth']));
