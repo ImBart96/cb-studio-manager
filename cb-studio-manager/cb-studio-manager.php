@@ -24,6 +24,7 @@ add_filter('cmplz_whitelisted_script_tags',function($tags){
  return $tags;
 },9999);
 function cbsm_enabled(){return (bool) cbsm_get()['enabled'];}
+function cbsm_is_legal_page(){return is_page('cookie-policy')||is_page('privacy-policy')||is_privacy_policy();}
 add_filter('body_class',function($classes){if(cbsm_enabled()){$classes[]='cbsm-enabled';if(!empty(cbsm_get()['responsive_auto']))$classes[]='cbsm-responsive';}return $classes;});
 add_filter('get_site_icon_url',function($url,$size,$blog_id){if(is_multisite()&&$blog_id&&get_current_blog_id()!==(int)$blog_id)return $url;$id=absint(cbsm_get()['favicon_id']);if(!$id||!wp_attachment_is_image($id))return $url;$icon=wp_get_attachment_image_url($id,$size>=512?'full':[(int)$size,(int)$size]);return $icon?:$url;},10,3);
 add_action('wp_head',function(){if(!cbsm_enabled())return;$s=cbsm_get();$dark=absint($s['favicon_dark_id']);if(!$dark||!wp_attachment_is_image($dark))return;$url=wp_get_attachment_image_url($dark,[32,32]);if($url)echo '<link rel="icon" href="'.esc_url($url).'" media="(prefers-color-scheme: dark)">'.PHP_EOL;},100);
@@ -54,6 +55,13 @@ add_action('wp_enqueue_scripts',function(){
   if($cursor['preview']){
    wp_enqueue_script('cbsm-error',plugins_url('assets/error.js',__FILE__),[],CBSM_VERSION,true);
   }
+  return;
+ }
+ if(cbsm_is_legal_page()){
+  wp_enqueue_style('cbsm-work',plugins_url('assets/work.css',__FILE__),['cbsm-front'],CBSM_VERSION);
+  wp_enqueue_style('cbsm-works',plugins_url('assets/works.css',__FILE__),['cbsm-work'],CBSM_VERSION);
+  wp_enqueue_style('cbsm-legal',plugins_url('assets/legal.css',__FILE__),['cbsm-works'],CBSM_VERSION);
+  wp_enqueue_script('cbsm-work',plugins_url('assets/work.js',__FILE__),[],CBSM_VERSION,true);
   return;
  }
  if(is_post_type_archive('cb_project')){
@@ -134,6 +142,7 @@ function cbsm_navigation_projects($limit=true,$projects=null){
 /* The shared project template is scoped to the portfolio post type. */
 add_filter('template_include',function($template){
  if(cbsm_enabled()&&is_404()&&!is_feed()&&!is_embed())return __DIR__.'/templates/404.php';
+ if(cbsm_enabled()&&cbsm_is_legal_page()&&!is_feed()&&!is_embed()&&!post_password_required())return __DIR__.'/templates/legal.php';
  if(cbsm_enabled()&&is_post_type_archive('cb_project')&&!is_feed()&&!is_embed())return __DIR__.'/templates/archive-project.php';
  if(cbsm_enabled()&&is_page('contact')&&!is_feed()&&!is_embed()&&!post_password_required())return __DIR__.'/templates/contact.php';
  if(cbsm_enabled()&&is_singular('cb_project')&&!is_feed()&&!is_embed())return __DIR__.'/templates/single-project.php';
