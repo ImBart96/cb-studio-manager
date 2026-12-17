@@ -111,3 +111,12 @@ body.cbsm-responsive .cb-menu-projects a{line-height:max(1.2em,var(--cb-menu-pro
 .cb-menu-all-works{border:0;padding:0;margin-top:3px}
 .cb-menu-panel .cb-menu-all-works a{color:#777!important;font-size:clamp(10px,.8em,13px);font-weight:400}
 .cb-menu-panel .cb-menu-all-works a:hover{color:var(--cb-menu-accent)!important}
+
+/* Intrinsic navigation width: the longest title sets the project column. */
+@media(min-width:810px){
+ body .cb-menu-panel,body.cbsm-responsive:not(.cbsm-work) .cb-menu-panel{width:max-content;max-width:calc(100vw - var(--cb-margin-desktop)*2 - var(--cb-contact-rendered-width,var(--cb-contact-width)) - 12px)}
+ body .cb-menu-grid,body.cbsm-responsive .cb-menu-grid{grid-template-columns:max-content minmax(0,max-content)}
+}
+@media(min-width:360px) and (max-width:809.98px){
+ body.cbsm-responsive .cb-menu-grid{grid-template-columns:max-content minmax(0,max-content)}
+}
