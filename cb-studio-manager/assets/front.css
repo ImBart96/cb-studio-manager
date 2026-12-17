@@ -124,3 +124,8 @@ body.cbsm-responsive .cb-menu-projects a{line-height:max(1.2em,var(--cb-menu-pro
 /* Hide visual scrollbars without changing overflow, touch, wheel or keyboard scrolling. */
 html:has(body.cbsm-enabled),body.cbsm-enabled,body.cbsm-enabled *{scrollbar-width:none}
 html:has(body.cbsm-enabled)::-webkit-scrollbar,body.cbsm-enabled::-webkit-scrollbar,body.cbsm-enabled *::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Legal links below the primary navigation. Never hide the main consent banner. */
+.cb-menu-legal{margin-top:16px;padding-top:10px;border-top:1px solid currentColor}
+.cb-menu-legal a{font-size:clamp(11px,.85em,14px)!important;font-weight:400;line-height:1.4!important}
+body.cbsm-cookie-menu #cmplz-manage-consent{display:none!important}
