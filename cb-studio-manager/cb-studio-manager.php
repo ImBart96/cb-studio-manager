@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.4
+ * Version: 1.4.5
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.4');
+define('CBSM_VERSION','1.4.5');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -42,7 +42,7 @@ add_action('wp_enqueue_scripts',function(){
   wp_enqueue_style('cbsm-contact',plugins_url('assets/contact.css',__FILE__),['cbsm-work'],CBSM_VERSION);
   wp_enqueue_script('cbsm-work',plugins_url('assets/work.js',__FILE__),[],CBSM_VERSION,true);
   wp_enqueue_script('cbsm-contact',plugins_url('assets/contact.js',__FILE__),['cbsm-work'],CBSM_VERSION,true);
-  if(!$cursor['preview']&&!empty($s['contact_turnstile_enabled'])&&cbsm_turnstile_ready($s))wp_enqueue_script('cbsm-turnstile','https://challenges.cloudflare.com/turnstile/v0/api.js',[],null,['strategy'=>'defer','in_footer'=>true]);
+  if(!$cursor['preview']&&!absint($s['contact_form_id'])&&!empty($s['contact_turnstile_enabled'])&&cbsm_turnstile_ready($s))wp_enqueue_script('cbsm-turnstile','https://challenges.cloudflare.com/turnstile/v0/api.js',[],null,['strategy'=>'defer','in_footer'=>true]);
   if($cursor['preview'])wp_add_inline_script('cbsm-contact','window.CBSM_CONTACT_PREVIEW=true;','before');
   return;
  }
@@ -61,7 +61,7 @@ add_action('wp_enqueue_scripts',function(){
  $preview=isset($_GET['cbsm_preview'])&&current_user_can('manage_options')&&wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['cbsm_preview'])),'cbsm_preview');
  $config=['version'=>CBSM_VERSION,'settings'=>$s,'projects'=>$projects,'menu_projects'=>cbsm_navigation_projects(false),'home'=>home_url('/'),'works'=>get_post_type_archive_link('cb_project')?:home_url('/works/'),'contact'=>home_url('/contact/'),'preview'=>(bool)$preview];
  unset($config['settings']['github_repo'],$config['settings']['github_auto_update'],$config['settings']['favicon_id'],$config['settings']['favicon_dark_id'],$config['settings']['contact_image_id'],$config['settings']['contact_video_url'],$config['settings']['contact_email'],$config['settings']['contact_phone'],$config['settings']['contact_vat'],$config['settings']['contact_intro'],$config['settings']['contact_heading']);
- unset($config['settings']['contact_recipient'],$config['settings']['contact_turnstile_secret'],$config['settings']['contact_turnstile_sitekey'],$config['settings']['contact_turnstile_enabled']);
+ unset($config['settings']['contact_form_id'],$config['settings']['contact_recipient'],$config['settings']['contact_turnstile_secret'],$config['settings']['contact_turnstile_sitekey'],$config['settings']['contact_turnstile_enabled']);
  wp_add_inline_script('cbsm-front','window.CBSM_CONFIG='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 });
 add_filter('render_block_data',function($block){if(cbsm_enabled()&&($block['blockName']??'')==='core/site-logo'){$block['attrs']['isLink']=true;$block['attrs']['linkTarget']='';}return $block;});
