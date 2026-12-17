@@ -28,3 +28,12 @@ body.cbsm-contact .cb-menu-panel{max-width:calc(100vw - var(--cb-margin-desktop)
 .cbc-details h2,.cbc-details dt,.cbc-form label:not(.cbc-consent),.cbc-form button{font-size:min(var(--cbc-label-size,19px),clamp(12px,calc(var(--cbc-label-size,19px)*.75 + .35vw),var(--cbc-label-size,19px)))}
 .cbc-form input:not([type=checkbox]),.cbc-form select,.cbc-form textarea{font-size:min(var(--cbc-field-size,25px),clamp(16px,calc(var(--cbc-field-size,25px)*.7 + .5vw),var(--cbc-field-size,25px)))}
 .cbc-form .cf-turnstile{max-width:100%;min-width:0}
+
+/* External Fluent Forms: only the contact page, no global overrides. */
+.cbc-external-form{min-width:0;max-width:100%;font-family:var(--cb-font)}
+.cbc-external-form .ff-el-input--label label{font-family:inherit;font-weight:500;line-height:1.35;font-size:clamp(12px,calc(var(--cbc-label-size,19px)*.75 + .35vw),var(--cbc-label-size,19px))}
+.cbc-external-form :is(input,textarea,select).ff-el-form-control{font-family:inherit;font-size:clamp(16px,calc(var(--cbc-field-size,25px)*.7 + .5vw),var(--cbc-field-size,25px));line-height:1.4;border:0;border-bottom:1px solid #bbb;border-radius:0;background:transparent;color:inherit;padding:12px 0;box-shadow:none}
+.cbc-external-form .ff-el-form-control:focus{border-bottom-color:currentColor;outline-offset:3px}
+.cbc-external-form .ff-el-group{margin-bottom:clamp(20px,2.4vw,32px)}
+.cbc-external-form .ff-btn-submit{background:var(--cb-button-bg,#171717);color:white;border:0;border-radius:var(--cb-button-radius);min-height:48px;width:min(100%,275px);font:600 clamp(12px,calc(var(--cbc-label-size,19px)*.75 + .35vw),var(--cbc-label-size,19px)) var(--cb-font)}
+.cbc-external-form .ff-btn-submit:hover{background:var(--cb-menu-accent)}
