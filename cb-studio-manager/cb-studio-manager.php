@@ -2,14 +2,14 @@
 /**
  * Plugin Name: CB Studio Manager
  * Description: Controlli visivi e portfolio per il sito di Christian Bartolone. Migrazione opt-in dagli snippet WPCode.
- * Version: 1.4.5
+ * Version: 1.4.6
  * Author: Christian Bartolone
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Update URI: https://github.com/cb-studio-manager/private-distribution
  */
 if (!defined('ABSPATH')) exit;
-define('CBSM_VERSION','1.4.5');
+define('CBSM_VERSION','1.4.6');
 define('CBSM_FILE',__FILE__);
 require_once __DIR__.'/settings.php';
 require_once __DIR__.'/portfolio.php';
@@ -17,7 +17,7 @@ require_once __DIR__.'/portfolio-admin.php';
 require_once __DIR__.'/updates.php';
 require_once __DIR__.'/contact.php';
 function cbsm_enabled(){return (bool) cbsm_get()['enabled'];}
-add_filter('body_class',function($classes){if(cbsm_enabled()&&!empty(cbsm_get()['responsive_auto']))$classes[]='cbsm-responsive';return $classes;});
+add_filter('body_class',function($classes){if(cbsm_enabled()){$classes[]='cbsm-enabled';if(!empty(cbsm_get()['responsive_auto']))$classes[]='cbsm-responsive';}return $classes;});
 add_filter('get_site_icon_url',function($url,$size,$blog_id){if(is_multisite()&&$blog_id&&get_current_blog_id()!==(int)$blog_id)return $url;$id=absint(cbsm_get()['favicon_id']);if(!$id||!wp_attachment_is_image($id))return $url;$icon=wp_get_attachment_image_url($id,$size>=512?'full':[(int)$size,(int)$size]);return $icon?:$url;},10,3);
 add_action('wp_head',function(){if(!cbsm_enabled())return;$s=cbsm_get();$dark=absint($s['favicon_dark_id']);if(!$dark||!wp_attachment_is_image($dark))return;$url=wp_get_attachment_image_url($dark,[32,32]);if($url)echo '<link rel="icon" href="'.esc_url($url).'" media="(prefers-color-scheme: dark)">'.PHP_EOL;},100);
 add_action('init',function(){if(cbsm_enabled() && !post_type_exists('cb_project')) cbsm_register_projects();},30);
