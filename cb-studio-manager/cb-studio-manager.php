@@ -42,6 +42,7 @@ add_action('wp_enqueue_scripts',function(){
   wp_enqueue_style('cbsm-works',plugins_url('assets/works.css',__FILE__),['cbsm-work'],CBSM_VERSION);
   wp_enqueue_script('cbsm-work',plugins_url('assets/work.js',__FILE__),[],CBSM_VERSION,true);
   wp_enqueue_script('cbsm-works',plugins_url('assets/works.js',__FILE__),['cbsm-work'],CBSM_VERSION,true);
+  if($cursor['preview'])wp_add_inline_script('cbsm-works','window.CBSM_WORKS_PREVIEW=true;','before');
   return;
  }
  if(is_page('contact')){
