@@ -1,6 +1,7 @@
 <?php
 if(!defined('ABSPATH'))exit;
-$s=cbsm_get();
+$s=cbsm_get();$works_vars='';
+foreach(cbsm_schema()['works'][1] as $k=>$f){$value=max($f[3],min($f[4],(float)$s[$k]));$works_vars.='--'.str_replace('_','-',$k).':'.$value.'px;';}
 $logo=$s['work_logo']?:'https://framerusercontent.com/images/lK6Lq7SjQCqrOKHWAwsCHXGFmJQ.png?scale-down-to=1024';
 $projects=cbsm_menu_projects();$menu_projects=cbsm_navigation_projects(true,$projects);
 $filters=['experimental-video'=>'Experimental Video','music-video'=>'Music Video','streaming'=>'Streaming','documentary'=>'Documentary','social-content'=>'Social Content','photography'=>'Photography','live-video'=>'Live Video','social-media-management'=>'Social Media Management'];
@@ -15,7 +16,7 @@ foreach($projects as &$project){
 unset($project);
 ?><!doctype html><html <?php language_attributes(); ?>>
 <head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
-<body <?php body_class('cbsm-work cbsm-works'); ?> style="<?php echo esc_attr(cbsm_work_vars($s)); ?>"><?php wp_body_open(); ?>
+<body <?php body_class('cbsm-work cbsm-works'); ?> style="<?php echo esc_attr(cbsm_work_vars($s).$works_vars); ?>"><?php wp_body_open(); ?>
 <header class="cbw-header">
 <a class="cbw-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Homepage"><img src="<?php echo esc_url($logo); ?>" alt="Christian Bartolone"></a>
 <a class="cb-works-contact" href="<?php echo esc_url($s['contact_url']?:home_url('/contact/')); ?>"><?php echo esc_html($s['contact_label']); ?></a>
