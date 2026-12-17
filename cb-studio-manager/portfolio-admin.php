@@ -67,7 +67,7 @@ add_action('admin_post_cbsm_pf_trash',function(){
 add_action('admin_enqueue_scripts',function(){
  if(($_GET['page']??'')!=='cbsm-portfolio')return;
  wp_enqueue_media();
- wp_enqueue_style('cbsm-pf-admin',plugins_url('assets/portfolio-admin.css',CBSM_FILE),[],CBSM_VERSION);
+ wp_enqueue_style('cbsm-admin',plugins_url('assets/admin.css',CBSM_FILE),[],CBSM_VERSION);wp_enqueue_style('cbsm-pf-admin',plugins_url('assets/portfolio-admin.css',CBSM_FILE),['cbsm-admin'],CBSM_VERSION);
  wp_enqueue_script('cbsm-pf-admin',plugins_url('assets/portfolio-admin.js',CBSM_FILE),['jquery'],CBSM_VERSION,true);
 });
 function cbsm_pf_field($id,$key,$f){
@@ -83,14 +83,14 @@ function cbsm_pf_field($id,$key,$f){
  echo '</div>';
 }
 function cbsm_pf_admin(){
- cbsm_pf_check();echo '<div class="wrap cbpf"><h1>Portfolio</h1>';
+ cbsm_pf_check();echo '<div class="wrap cbsm-admin cbpf"><header class="cbsm-head"><div class="cbsm-brand"><span class="cbsm-mark" aria-hidden="true">CB</span><div><h1>CB Studio <small>v'.esc_html(CBSM_VERSION).'</small></h1><p>Gestione del portfolio</p></div></div><div class="cbsm-head-actions"><a class="button" href="'.esc_url(home_url('/')).'" target="_blank" rel="noopener">Visita il sito ↗</a></div></header><nav class="cbsm-topnav" aria-label="CB Studio"><a href="'.esc_url(admin_url('admin.php?page=cb-studio-manager')).'"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span> Impostazioni</a><a class="active" aria-current="page" href="'.esc_url(cbsm_pf_url()).'"><span class="dashicons dashicons-portfolio" aria-hidden="true"></span> Portfolio</a></nav>';
  if(isset($_GET['saved']))echo '<div class="notice notice-success is-dismissible"><p>Modifiche salvate.</p></div>';
  if(!post_type_exists('cb_project')){echo '<p>Attiva il frontend di CB Studio per gestire i progetti.</p></div>';return;}
  $id=absint($_GET['project_id']??0);
  if($id||isset($_GET['new'])){cbsm_pf_edit($id);echo '</div>';return;}
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>['publish','draft','private','pending','future'],'numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
  usort($posts,function($a,$b){$x=cbsm_pf_meta($a->ID,'cb_menu_order');$y=cbsm_pf_meta($b->ID,'cb_menu_order');return (($x===''?PHP_INT_MAX:(int)$x)<=>($y===''?PHP_INT_MAX:(int)$y))?:($a->ID<=>$b->ID);});
- echo '<div class="cbpf-toolbar"><a class="button button-primary" href="'.esc_url(cbsm_pf_url(['new'=>1])).'">+ Nuovo progetto</a><input type="search" id="cbpf-search" placeholder="Cerca progetto" aria-label="Cerca progetto"><span>'.count($posts).' progetti</span></div>';
+ echo '<div class="cbpf-toolbar"><h2>Progetti</h2><a class="button button-primary" href="'.esc_url(cbsm_pf_url(['new'=>1])).'">+ Nuovo progetto</a><input type="search" id="cbpf-search" placeholder="Cerca progetto" aria-label="Cerca progetto"><span>'.count($posts).' progetti</span></div>';
  echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="cbsm_pf_order">';wp_nonce_field('cbsm_pf_order');
  echo '<table class="widefat striped cbpf-table"><thead><tr><th>Ordine</th><th>Progetto</th><th>Stato</th><th>Homepage</th><th>Menù</th><th>Azioni</th></tr></thead><tbody id="cbpf-list">';
  foreach($posts as $p){$pid=$p->ID;$cover=cbsm_pf_meta($pid,'cb_cover_url')?:cbsm_project_poster($pid,cbsm_pf_meta($pid,'cb_home_video'));$source=cbsm_pf_meta($pid,'cb_source_status');$status=get_post_status_object($p->post_status);$home=cbsm_project_in_slider($pid)&&$p->post_status==='publish'&&empty($p->post_password)&&(cbsm_project_hero_media($pid)['video']||cbsm_project_hero_media($pid)['poster']);echo '<tr draggable="true" data-search="'.esc_attr(strtolower($p->post_title)).'"><td><input type="hidden" name="order_ids[]" value="'.esc_attr($pid).'"><span class="cbpf-grip" title="Trascina">⋮⋮</span> <button type="button" class="button cbpf-up" aria-label="Sposta su">↑</button> <button type="button" class="button cbpf-down" aria-label="Sposta giù">↓</button></td><td><a class="cbpf-project" href="'.esc_url(cbsm_pf_url(['project_id'=>$pid])).'">'.($cover?'<img loading="lazy" src="'.esc_url($cover).'" alt="">':'<span class="cbpf-placeholder"></span>').'<strong>'.esc_html($p->post_title).'</strong></a></td><td>'.esc_html($status?$status->label:$p->post_status).($source?' <small>Framer: '.esc_html($source).'</small>':'').'</td><td>'.($home?'Sì · '.esc_html(cbsm_pf_meta($pid,'cb_slider_order')):'—').'</td><td>'.(cbsm_pf_meta($pid,'cb_show_menu')!=='0'?'Attivo':'Escluso').'</td><td><a class="button" href="'.esc_url(cbsm_pf_url(['project_id'=>$pid])).'">Modifica</a>'.($p->post_status!=='publish'&&current_user_can('publish_posts')&&current_user_can('edit_post',$pid)?' <button class="button button-primary" type="submit" name="publish_project" value="'.esc_attr($pid).'" onclick="return confirm(\'Pubblicare questo progetto?\')">Pubblica</button>':'').'</td></tr>';}
