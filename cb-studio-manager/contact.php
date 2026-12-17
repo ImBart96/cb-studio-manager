@@ -32,6 +32,7 @@ function cbsm_contact_test(){
 add_action('admin_post_cbsm_contact_test','cbsm_contact_test');
 function cbsm_contact_submit(){
  $page=cbsm_contact_page();if(!cbsm_enabled()||!$page||$page->post_status!=='publish'||!empty($page->post_password))wp_die('Contact form unavailable.', '', ['response'=>403]);
+ if(absint(cbsm_get()['contact_form_id']))wp_die('Contact form unavailable.', '', ['response'=>403]);
  if($_SERVER['REQUEST_METHOD']!=='POST')wp_die('Invalid request.', '', ['response'=>405]);
  $raw=static function($key){return isset($_POST[$key])&&is_string($_POST[$key])?wp_unslash($_POST[$key]):'';};
  if(!wp_verify_nonce($raw('cbsm_contact_nonce'),'cbsm_contact_send'))cbsm_contact_redirect('expired');
