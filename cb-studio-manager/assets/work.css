@@ -66,3 +66,7 @@ body.cbsm-responsive.cbsm-work .cb-menu-panel{width:min(max(var(--cb-menu-width)
 .cbw-track img{-webkit-user-drag:none}
 .cbw-track.cbw-dragging,.cbw-carousel-posts .cbw-track{scroll-snap-type:none;scroll-behavior:auto}
 @media(pointer:fine){.cbw-track{cursor:grab}.cbw-track.cbw-dragging{cursor:grabbing}}
+
+@media(min-width:810px){
+ body.cbsm-work .cb-menu-panel,body.cbsm-responsive.cbsm-work .cb-menu-panel,body.cbsm-responsive.cbsm-work:not(.cbw-live) .cb-menu-panel{width:max-content;max-width:calc(100vw - var(--cb-margin-desktop)*2)}
+}
