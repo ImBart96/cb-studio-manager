@@ -1,5 +1,5 @@
 body.cbsm-contact{background:var(--work-footer-bg,#fff)}
-.cbc-hero{height:clamp(360px,76vh,1000px);background:#222}.cbc-hero .cbw-hero-poster,.cbc-hero .cbw-hero-video{object-position:center}
+.cbc-hero{height:clamp(360px,76vh,1000px);background:#222}.cbc-hero .cbw-hero-poster,.cbc-hero .cbw-hero-video{object-position:center top}
 .cbc-sheet{padding-block:clamp(36px,7vw,100px)}
 .cbc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:clamp(24px,4vw,70px)}
 .cbc-details h2,.cbc-details dt,.cbc-form label{font-size:clamp(13px,1.35vw,19px);font-weight:500;line-height:1.35;margin:0}
@@ -20,3 +20,11 @@ body.cbsm-contact{background:var(--work-footer-bg,#fff)}
 body.cbsm-contact .cb-menu-trigger,body.cbsm-contact .cb-menu-panel{right:calc(var(--cb-margin-desktop) + var(--cb-contact-width) + 12px)}
 body.cbsm-contact .cb-menu-panel{max-width:calc(100vw - var(--cb-margin-desktop)*2 - var(--cb-contact-width) - 12px)}
 @media(max-width:809.98px){.cbc-grid{grid-template-columns:1fr;gap:34px}.cbc-details{order:2}.cbc-formarea{order:1}.cbc-details dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cbc-details dl>div{margin:0}.cbc-hero{height:clamp(300px,62vh,600px)}.cbc-contact-button{right:var(--cb-margin-mobile);top:var(--cb-contact-top-mobile);min-width:var(--cb-contact-mobile-width)}body.cbsm-contact .cb-menu-trigger,body.cbsm-contact .cb-menu-panel{right:calc(var(--cb-margin-mobile) + var(--cb-contact-mobile-width) + 10px)}body.cbsm-contact .cb-menu-panel{max-width:calc(100vw - var(--cb-margin-mobile)*2 - var(--cb-contact-mobile-width) - 10px)}}
+
+/* Configurable maximum text sizes; scale each size at smaller widths. */
+.cbc-formarea h1{font-size:min(var(--cbc-heading-size,76px),clamp(26px,calc(var(--cbc-heading-size,76px)*.65 + 1.5vw),var(--cbc-heading-size,76px)))}
+.cbc-intro{font-size:min(var(--cbc-intro-size,24px),clamp(12px,calc(var(--cbc-intro-size,24px)*.7 + .5vw),var(--cbc-intro-size,24px)))}
+.cbc-details dd{font-size:min(var(--cbc-details-size,24px),clamp(14px,calc(var(--cbc-details-size,24px)*.7 + .5vw),var(--cbc-details-size,24px)))}
+.cbc-details h2,.cbc-details dt,.cbc-form label:not(.cbc-consent),.cbc-form button{font-size:min(var(--cbc-label-size,19px),clamp(12px,calc(var(--cbc-label-size,19px)*.75 + .35vw),var(--cbc-label-size,19px)))}
+.cbc-form input:not([type=checkbox]),.cbc-form select,.cbc-form textarea{font-size:min(var(--cbc-field-size,25px),clamp(16px,calc(var(--cbc-field-size,25px)*.7 + .5vw),var(--cbc-field-size,25px)))}
+.cbc-form .cf-turnstile{max-width:100%;min-width:0}
