@@ -120,3 +120,7 @@ body.cbsm-responsive .cb-menu-projects a{line-height:max(1.2em,var(--cb-menu-pro
 @media(min-width:360px) and (max-width:809.98px){
  body.cbsm-responsive .cb-menu-grid{grid-template-columns:max-content minmax(0,max-content)}
 }
+
+/* Hide visual scrollbars without changing overflow, touch, wheel or keyboard scrolling. */
+html:has(body.cbsm-enabled),body.cbsm-enabled,body.cbsm-enabled *{scrollbar-width:none}
+html:has(body.cbsm-enabled)::-webkit-scrollbar,body.cbsm-enabled::-webkit-scrollbar,body.cbsm-enabled *::-webkit-scrollbar{display:none;width:0;height:0}
