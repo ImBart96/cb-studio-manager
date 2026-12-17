@@ -43,3 +43,10 @@ window.addEventListener('blur',()=>stop(active));document.addEventListener('visi
 new MutationObserver(()=>{if(document.body.classList.contains('cb-menu-open'))stop(active);}).observe(document.body,{attributes:true,attributeFilter:['class']});
 fine.addEventListener?.('change',()=>stop(active));reduce.addEventListener?.('change',()=>stop(active));
 })();
+(()=>{if(!window.CBSM_WORKS_PREVIEW||window.parent===window)return;
+const bounds={card_width:[280,900],card_gap:[8,64],row_gap:[16,120],filter_gap:[4,50],heading_size:[28,84],project_size:[12,30],category_size:[10,24],filter_size:[10,24]};
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='cbsm-preview'||!e.data.settings)return;const s=e.data.settings;
+ for(const [key,[min,max]] of Object.entries(bounds)){const n=Number(s['works_'+key]);if(Number.isFinite(n))document.body.style.setProperty('--works-'+key.replaceAll('_','-'),Math.max(min,Math.min(max,n))+'px');}
+});
+parent.postMessage({type:'cbsm-ready'},location.origin);
+})();
