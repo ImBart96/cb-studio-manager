@@ -1,5 +1,10 @@
 === CB Studio Manager ===
-Version: 1.0.1
+Version: 1.4.15
+
+NOVITÀ 1.4.15
+- Testi ALT per le immagini del portfolio, associati ai rispettivi URL.
+- Correzione delle liste di media con URL concatenati.
+- Collegamenti e titolo del primo progetto corretti già nel markup iniziale della homepage.
 
 INSTALLAZIONE SICURA (solo /dev/)
 1. Installare lo ZIP da Plugin > Aggiungi plugin > Carica plugin. Attivare il plugin.
