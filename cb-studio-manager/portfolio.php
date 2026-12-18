@@ -1,6 +1,21 @@
 <?php
 if(!defined('ABSPATH'))exit;
 function cbsm_register_projects(){register_post_type('cb_project',['labels'=>['name'=>'Projects','singular_name'=>'Project','add_new_item'=>'Add New Project','edit_item'=>'Edit Project'],'public'=>true,'has_archive'=>true,'show_in_rest'=>true,'menu_icon'=>'dashicons-portfolio','menu_position'=>5,'rewrite'=>['slug'=>'works','with_front'=>false],'supports'=>['title','editor','thumbnail','excerpt','custom-fields','page-attributes','revisions']]);}
+
+/* Split media lists on newlines or legacy URL separators, preserving encoded spaces inside URLs. */
+function cbsm_media_urls($raw){
+ return array_values(array_filter(array_map(static function($url){return esc_url_raw(trim($url),['http','https']);},preg_split('/\\r\\n|\\r|\\n|(?:%20|[ \\t]+)(?=https?:\\/\\/)/i',(string)$raw))));
+}
+/* Alternative texts are keyed by URL, so reordering images does not change their descriptions. */
+function cbsm_image_alt_map($raw){
+ $map=[];
+ foreach(preg_split('/\\r\\n|\\r|\\n/',(string)$raw) as $line){
+  $parts=explode('|',$line,2);if(count($parts)!==2)continue;
+  $url=esc_url_raw(trim($parts[0]),['http','https']);$alt=sanitize_text_field(trim($parts[1]));
+  if($url&&$alt!=='')$map[$url]=$alt;
+ }
+ return $map;
+}
 function cbsm_project_fields(){return ['cb_year'=>['Anno','number'],'cb_client'=>['Cliente','text'],'cb_category'=>['Categoria','text'],'cb_role'=>['Ruolo','text'],'cb_home_video'=>['Video homepage (URL)','url'],'cb_home_video_mobile'=>['Video homepage mobile (MP4 H.264, facoltativo)','url'],'cb_home_poster'=>['Poster homepage (URL, facoltativo)','url'],'cb_full_video'=>['Video completo (URL)','url'],'cb_slider_order'=>['Ordine slider','number']];}
 function cbsm_project_in_slider($id){return !$id||get_post_meta($id,'cb_show_homepage',true)!=='0';}
 function cbsm_project_box(){add_meta_box('cbsm_details','Dati progetto','cbsm_render_project','cb_project','normal','high');}
