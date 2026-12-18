@@ -13,7 +13,7 @@ function cbsm_pf_fields(){return [
  'Video e homepage'=>[
  'cb_home_video'=>['Video URL','video'],'cb_video_enabled'=>['Mostra video nella pagina progetto','checkbox'],'cb_full_video'=>['Video completo (opzionale)','video'],'cb_home_video_mobile'=>['Video mobile (opzionale)','video'],'cb_home_poster'=>['Poster homepage','image'],'cb_show_homepage'=>['Mostra nello slider homepage (automatico se pubblicato e con video o immagine)','checkbox'],'cb_slider_order'=>['Ordine slider homepage','number']],
  'Media del progetto'=>[
- 'cb_carousel_image_urls'=>['Carosello post','images'],'cb_carousel_video_urls'=>['Video carosello','videos'],'cb_gallery_urls'=>['Galleria','images'],'cb_cover_url'=>['Copertina Work','image'],'cb_youtube'=>['Link YouTube','url']]
+ 'cb_carousel_image_urls'=>['Carosello post','images'],'cb_carousel_video_urls'=>['Video carosello','videos'],'cb_gallery_urls'=>['Galleria','images'],'cb_image_alt'=>['Testi alternativi immagini','altmap'],'cb_cover_url'=>['Copertina Work','image'],'cb_youtube'=>['Link YouTube','url']]
  ];}
 function cbsm_pf_raw($key){return isset($_POST[$key])&&is_string($_POST[$key])?wp_unslash($_POST[$key]):'';}
 function cbsm_pf_clean($v,$type){
@@ -21,7 +21,8 @@ function cbsm_pf_clean($v,$type){
  if($type==='number')return $v===''?'':(string)absint($v);
  if($type==='color')return sanitize_hex_color($v)?:'';
  if(in_array($type,['video','image','url'],true))return esc_url_raw(trim($v),['http','https']);
- if(in_array($type,['images','videos'],true)){return implode("\n",array_filter(array_map(function($u){return esc_url_raw(trim($u),['http','https']);},preg_split('/\r\n|\r|\n/',$v))));}
+ if(in_array($type,['images','videos'],true))return implode("\n",cbsm_media_urls($v));
+ if($type==='altmap'){$rows=[];foreach(cbsm_image_alt_map($v) as $url=>$alt)$rows[]=$url.' | '.$alt;return implode("\n",$rows);}
  return sanitize_text_field($v);
 }
 add_action('admin_post_cbsm_pf_save',function(){
@@ -76,7 +77,13 @@ function cbsm_pf_field($id,$key,$f){
  if($type==='checkbox'){printf('<label><input type="checkbox" name="%s" value="1" %s> %s</label>',esc_attr($key),checked($value,'1',false),esc_html($label));}
  else{
  printf('<label for="%s">%s</label>',esc_attr($key),esc_html($label));
- if(in_array($type,['images','videos'],true)){printf('<textarea rows="4" name="%1$s" id="%1$s" class="widefat" placeholder="Un URL per riga">%2$s</textarea>',esc_attr($key),esc_textarea($value));}
+ if($type==='altmap'){
+  $map=cbsm_image_alt_map($value);$urls=array_unique(array_merge(cbsm_media_urls(cbsm_pf_meta($id,'cb_gallery_urls')),cbsm_media_urls(cbsm_pf_meta($id,'cb_carousel_image_urls'))));
+  $rows=[];foreach($urls as $url)$rows[]=$url.' | '.($map[$url]??'');
+  foreach($map as $url=>$alt)if(!in_array($url,$urls,true))$rows[]=$url.' | '.$alt;
+  printf('<textarea rows="8" name="%1$s" id="%1$s" class="widefat" placeholder="URL | Descrizione dell’immagine">%2$s</textarea><p class="description">Scrivi una breve descrizione reale dopo il separatore |. Salva il progetto per vedere qui anche le nuove immagini. Lascia vuoto se non hai ancora una descrizione.</p>',esc_attr($key),esc_textarea(implode("\n",$rows)));
+ }
+ else if(in_array($type,['images','videos'],true)){printf('<textarea rows="4" name="%1$s" id="%1$s" class="widefat" placeholder="Un URL per riga">%2$s</textarea>',esc_attr($key),esc_textarea($value));}
  else{ $input=in_array($type,['image','video','url'],true)?'url':($type==='color'?'text':$type);printf('<input class="widefat" id="%1$s" name="%1$s" type="%2$s" value="%3$s" %4$s>',esc_attr($key),esc_attr($input),esc_attr($value),$type==='number'?'min="0" step="1"':($type==='color'?'placeholder="#a74c12" pattern="#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?"':''));if($type==='color')printf('<input type="color" class="cbpf-color" data-target="%s" value="%s" aria-label="Seleziona colore">',esc_attr($key),esc_attr(sanitize_hex_color($value)&&strlen($value)===7?$value:'#a74c12'));}
  if(in_array($type,['images','videos','image','video'],true))printf('<button type="button" class="button cbpf-media" data-target="%s" data-kind="%s" data-multiple="%s">Scegli dalla libreria</button>',esc_attr($key),strpos($type,'image')===0?'image':'video',in_array($type,['images','videos'],true)?'1':'0');
  }
