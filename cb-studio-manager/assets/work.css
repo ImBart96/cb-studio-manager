@@ -8,6 +8,8 @@ body.cbw-live .cb-home .cb-project,body.cbw-live .cb-home .cb-contact,body.cbw-l
 .cbw-live-layer .cbw-sheet{transform:translateY(100vh);transition:transform 420ms cubic-bezier(.22,1,.36,1);will-change:transform}
 .cbw-live-layer .cbw-adjacent,.cbw-live-layer .cbw-footer{background:var(--work-bg,#fff);opacity:0;transition:opacity 240ms}
 .cbw-live-layer .cbw-logo,.cbw-live-layer .cbw-back{opacity:0;transition:opacity 240ms;pointer-events:none}
+/* The live project logo is outside the static header: keep it above the hero's stacking context. */
+.cbw-live-layer > .cbw-logo{z-index:3}
 .cbw-live-layer.cbw-revealed .cbw-sheet{transform:translateY(0);will-change:auto}
 .cbw-live-layer.cbw-revealed .cbw-logo,.cbw-live-layer.cbw-revealed .cbw-back{opacity:1;pointer-events:auto}
 .cbw-live-layer.cbw-revealed .cbw-adjacent,.cbw-live-layer.cbw-revealed .cbw-footer{opacity:1}
