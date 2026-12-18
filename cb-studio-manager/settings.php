@@ -154,6 +154,39 @@ add_action('admin_post_cbsm_check_updates',function(){
  wp_safe_redirect(add_query_arg('cbsm_checked','1',admin_url('admin.php?page=cb-studio-manager')));
  exit;
 });
+/* Manual privacy-retention review: site-wide reminder only; never deletes entries. */
+add_action('admin_notices',function(){
+ if(!current_user_can('manage_options'))return;
+ $screen=get_current_screen();
+ if(!$screen||!in_array($screen->id,['dashboard','toplevel_page_cb-studio-manager'],true))return;
+ $settings=cbsm_get();
+ $form_id=absint($settings['contact_form_id']??0);
+ if(!$form_id)return;
+ $now=time();
+ $last=(int)get_option('cbsm_contact_retention_reviewed_at',0);
+ if($last>0&&$last<=$now&&($now-$last)<30*DAY_IN_SECONDS)return;
+ $entries=add_query_arg(['page'=>'fluent_forms','route'=>'entries','form_id'=>$form_id],admin_url('admin.php'));
+ ?>
+ <div class="notice notice-info">
+  <p><strong>CB Studio — Promemoria privacy</strong></p>
+  <p>Controlla le richieste di contatto concluse senza un rapporto professionale: cancella quelle chiuse da almeno 12 mesi, salvo obblighi di conservazione o esigenze documentate di tutela dei diritti. Verifica anche le copie nelle email e la gestione dei backup.</p>
+  <form method="post" action="<?php echo esc_url(admin_url('admin-post.php'));?>">
+   <input type="hidden" name="action" value="cbsm_contact_retention_reviewed">
+   <?php wp_nonce_field('cbsm_contact_retention_reviewed');?>
+   <p><a class="button button-primary" href="<?php echo esc_url($entries);?>">Apri richieste di contatto</a> <button type="submit" class="button">Controllo effettuato</button></p>
+  </form>
+ </div>
+ <?php
+});
+add_action('admin_post_cbsm_contact_retention_reviewed',function(){
+ if(!current_user_can('manage_options'))wp_die('Accesso non autorizzato.', '', ['response'=>403]);
+ if(($_SERVER['REQUEST_METHOD']??'')!=='POST')wp_die('Metodo non consentito.', '', ['response'=>405]);
+ check_admin_referer('cbsm_contact_retention_reviewed');
+ update_option('cbsm_contact_retention_reviewed_at',time(),false);
+ wp_safe_redirect(wp_get_referer()?:admin_url('admin.php?page=cb-studio-manager'));
+ exit;
+});
+
 function cbsm_admin(){if(!current_user_can('manage_options'))return;$s=cbsm_get();$preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],home_url('/'));$work_preview='';$error_preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],home_url('/cbsm-missing-page-preview-9e6d4/'));$works_preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],get_post_type_archive_link('cb_project')?:home_url('/works/'));$contact_preview='';$contact_page=get_page_by_path('contact',OBJECT,'page');if($contact_page&&current_user_can('edit_post',$contact_page->ID))$contact_preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],get_preview_post_link($contact_page));$sample=get_page_by_path('sofar-sound-brescia',OBJECT,'cb_project');if(!$sample){$samples=get_posts(['post_type'=>'cb_project','numberposts'=>1,'post_status'=>'publish']);$sample=$samples[0]??null;}if($sample&&current_user_can('edit_post',$sample->ID)){$work_preview=add_query_arg(['cbsm_preview'=>wp_create_nonce('cbsm_preview'),'cbsm_t'=>time()],get_preview_post_link($sample));}?>
 <div class="wrap cbsm-admin"><header class="cbsm-head"><div class="cbsm-brand"><span class="cbsm-mark" aria-hidden="true">CB</span><div><h1>CB Studio <small>v<?php echo esc_html(CBSM_VERSION); ?></small></h1><p>Gestione del sito</p></div></div><div class="cbsm-head-actions"><span class="cbsm-badge <?php echo $s['enabled']?'on':'';?>"><?php echo $s['enabled']?'Motore attivo':'Modalità sicura';?></span><a class="button" href="<?php echo esc_url(home_url('/'));?>" target="_blank" rel="noopener">Visita il sito <span aria-hidden="true">↗</span></a><button type="submit" form="cbsm-form" class="button button-primary">Salva impostazioni</button></div></header>
 <nav class="cbsm-topnav" aria-label="CB Studio"><a class="active" aria-current="page" href="<?php echo esc_url(admin_url('admin.php?page=cb-studio-manager'));?>"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span> Impostazioni</a><a href="<?php echo esc_url(admin_url('admin.php?page=cbsm-portfolio'));?>"><span class="dashicons dashicons-portfolio" aria-hidden="true"></span> Portfolio</a></nav>
