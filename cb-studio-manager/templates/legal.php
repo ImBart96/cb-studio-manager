@@ -32,7 +32,6 @@ $privacy_url=get_privacy_policy_url();
   <aside class="cbl-links" aria-label="Documenti e preferenze privacy">
    <?php if($cookie_url):?><a href="<?php echo esc_url($cookie_url); ?>" <?php if($is_cookie)echo 'aria-current="page"';?>>Cookie Policy</a><?php endif;?>
    <?php if($privacy_url):?><a href="<?php echo esc_url($privacy_url); ?>" <?php if(!$is_cookie)echo 'aria-current="page"';?>>Privacy Policy</a><?php endif;?>
-   <?php if($cookie_url):?><a class="cbl-preferences" href="<?php echo esc_url(($is_cookie?'':$cookie_url).'#cmplz-manage-consent-container'); ?>">Gestisci preferenze</a><?php endif;?>
   </aside>
   <article class="cbl-document"><?php the_content(); ?></article>
  </div>

@@ -6,7 +6,6 @@
 .cbl-links a{color:inherit;text-decoration:none}
 .cbl-links a[aria-current="page"]{font-weight:650}
 .cbl-links a:hover,.cbl-links a:focus-visible{color:var(--cb-menu-accent,#a74c12)}
-.cbl-links .cbl-preferences{margin-top:5px;text-decoration:underline;text-underline-offset:3px}
 .cbl-document{min-width:0;max-width:800px;font:400 clamp(15px,1.15vw,17px)/1.65 var(--cb-font);overflow-wrap:anywhere;color:#171717}
 .cbl-document #cmplz-document{width:100%;max-width:none;margin:0;padding:0;font:inherit;color:inherit}
 .cbl-document :is(p,li),.cbl-document #cmplz-document :is(p,li){font:inherit}
@@ -23,4 +22,10 @@
 .cbl-document :is(a,button,input,summary):focus-visible{outline:2px solid var(--cb-menu-accent,#a74c12);outline-offset:3px}
 .cbl-skip{position:fixed;top:4px;left:8px;z-index:1100;padding:8px 14px;background:#fff;color:#171717;transform:translateY(-150%)}
 .cbl-skip:focus{transform:translateY(0)}
-@media(max-width:809.98px){.cbl-links{position:static;flex-direction:row;flex-wrap:wrap;gap:8px 18px;margin-bottom:32px}.cbl-links .cbl-preferences{margin-top:0}.cbl-document{max-width:none}}
+@media(max-width:809.98px){.cbl-links{position:static;flex-direction:row;flex-wrap:wrap;gap:8px 18px;margin-bottom:32px}.cbl-document{max-width:none}}
+
+/* Hide duplicated inline settings only when the replacement menu gear is available.
+   A direct preference anchor always reveals the native Complianz controls. */
+.cbl-consent-hint{display:none}
+body.cbsm-cookie-menu.cbsm-legal-page #cmplz-manage-consent-container:not(:target){display:none!important}
+body.cbsm-cookie-menu.cbsm-legal-page #cmplz-manage-consent-container:not(:target)+.cbl-consent-hint{display:block}
