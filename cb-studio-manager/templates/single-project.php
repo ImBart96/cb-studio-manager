@@ -9,7 +9,9 @@ if(post_password_required($id)){
 }
 $meta=function($key)use($id){return (string)get_post_meta($id,$key,true);};
 $url=function($key)use($meta){return esc_url($meta($key),['http','https']);};
-$list=function($key)use($meta){return array_values(array_filter(array_map(function($v){return esc_url(trim($v),['http','https']);},preg_split('/\r\n|\r|\n/',$meta($key)))));};
+$list=function($key)use($meta){return cbsm_media_urls($meta($key));};
+$alt_map=cbsm_image_alt_map($meta('cb_image_alt'));
+$image_alt=static function($image,$index)use($alt_map){return $alt_map[$image]??(get_the_title().' – immagine '.($index+1));};
 $gallery=$list('cb_gallery_urls');$images=$list('cb_carousel_image_urls');$videos=$list('cb_carousel_video_urls');
 $media=cbsm_project_hero_media($id);$video=$media['video'];$mobile=$media['mobile_video'];$full=$url('cb_full_video')?:$url('cb_home_video');
 $poster=$media['poster']?:($gallery[0]??($images[0]??''));$youtube=cbsm_youtube_embed($url('cb_youtube'));
@@ -51,11 +53,11 @@ $vars='--work-accent:'.$accent.';'.cbsm_work_vars($s);
 <?php if(trim(get_the_content())!==''):?><div class="cbw-description"><?php the_content(); ?></div><?php endif;?>
 <?php if($has_extra):?><div class="cbw-content"><?php echo wp_kses_post(wpautop($extra)); ?></div><?php endif;?>
 <?php if($meta('cb_video_enabled')==='1'&&$full):?><div class="cbw-full"><video controls playsinline preload="none" src="<?php echo esc_url($full); ?>" <?php if($poster)echo 'poster="'.esc_url($poster).'"'; ?>></video></div><?php endif;?>
-<?php if($gallery):?><div class="cbw-gallery"><?php foreach($gallery as $i=>$image):?><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"><?php endforeach;?></div><?php endif;?>
+<?php if($gallery):?><div class="cbw-gallery"><?php foreach($gallery as $i=>$image):?><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr($image_alt($image,$i)); ?>" loading="lazy" decoding="async"><?php endforeach;?></div><?php endif;?>
 <?php if($youtube):?><div class="cbw-youtube-player"><iframe src="<?php echo esc_url($youtube);?>" title="<?php echo esc_attr('Video YouTube – '.get_the_title());?>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><?php endif;?>
 </div>
 <?php if($images):?><section class="cbw-carousel cbw-carousel-posts" aria-label="Carosello post"><div class="cbw-track" tabindex="0" aria-label="Scorri le immagini del progetto">
-<?php foreach($images as $i=>$image):?><div class="cbw-card cbw-post-card"><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title().' – '.($i+1)); ?>" loading="lazy" decoding="async"></div><?php endforeach;?>
+<?php foreach($images as $i=>$image):?><div class="cbw-card cbw-post-card"><img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr($image_alt($image,$i)); ?>" loading="lazy" decoding="async"></div><?php endforeach;?>
 </div><button class="cbw-arrow cbw-prev" type="button" aria-label="Post precedente">←</button><button class="cbw-arrow cbw-next" type="button" aria-label="Post successivo">→</button></section><?php endif;?>
 <?php if($videos):?><section class="cbw-carousel cbw-carousel-reels" aria-label="Carosello reel"><div class="cbw-track" tabindex="0" aria-label="Scorri i reel del progetto">
 <?php foreach($videos as $v):?><div class="cbw-card"><video muted loop playsinline webkit-playsinline preload="none" data-src="<?php echo esc_url($v); ?>" tabindex="0" role="button" aria-label="Attiva audio clip" aria-pressed="false"></video><button class="cbw-play" type="button" hidden aria-label="Riproduci clip">▶</button></div><?php endforeach;?>
