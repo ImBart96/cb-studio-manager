@@ -125,6 +125,27 @@ add_filter('render_block_core/video',function($html,$block){
  return $tag->get_updated_html();
 },10,2);
 
+/* Keep the static homepage links correct before the slideshow JavaScript starts. */
+add_filter('render_block',function($html,$block){
+ if(!cbsm_enabled()||(!is_front_page()&&!is_home()))return $html;
+ $name=$block['blockName']??'';if(!in_array($name,['core/paragraph','core/image'],true))return $html;
+ $classes=preg_split('/\\s+/',trim((string)($block['attrs']['className']??'')));
+ $settings=cbsm_get();$href='';$label=null;
+ if($name==='core/image'&&in_array('cb-logo',$classes,true))$href=home_url('/');
+ elseif($name==='core/paragraph'&&in_array('cb-contact',$classes,true)){$href=$settings['contact_url']?:home_url('/contact/');$label=$settings['contact_label'];}
+ elseif($name==='core/paragraph'&&in_array('cb-title',$classes,true)){
+  $projects=cbsm_home_projects();if(!$projects)return $html;
+  $href=$projects[0]['url'];$label=$projects[0]['title'];
+ }elseif($name==='core/paragraph'&&in_array('cb-year',$classes,true)){
+  $projects=cbsm_home_projects();if(!$projects)return $html;
+  return preg_replace_callback('~(<p\\b[^>]*>)[^<]*(</p>)~i',static function($m)use($projects){return $m[1].esc_html($projects[0]['year']).$m[2];},$html,1)??$html;
+ }else return $html;
+ $tag=new WP_HTML_Tag_Processor($html);if(!$tag->next_tag('A'))return $html;
+ $tag->set_attribute('href',$href);$html=$tag->get_updated_html();
+ if($label!==null)$html=preg_replace_callback('~(<a\\b[^>]*>)[^<]*(</a>)~i',static function($m)use($label){return $m[1].esc_html($label).$m[2];},$html,1)??$html;
+ return $html;
+},10,2);
+
 /* Published project links are independent of the homepage slideshow. */
 function cbsm_menu_projects(){
  $posts=get_posts(['post_type'=>'cb_project','post_status'=>'publish','numberposts'=>-1,'orderby'=>'ID','order'=>'ASC']);
