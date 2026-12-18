@@ -1,5 +1,8 @@
 === CB Studio Manager ===
-Version: 1.4.15
+Version: 1.4.16
+
+NOVITÀ 1.4.16
+- Ripristinato il clic sul logo nei progetti aperti tramite la transizione dalla homepage.
 
 NOVITÀ 1.4.15
 - Testi ALT per le immagini del portfolio, associati ai rispettivi URL.
